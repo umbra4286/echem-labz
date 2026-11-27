@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>电化学双向实验室 · 原电池 ⇄ 电解池</title>
+<style>
+:root{
+  --bg:#eef3f9;
+  --panel:#ffffff;
+  --ink:#16233a;
+  --ink-2:#4b5f7a;
+  --ink-3:#8496ad;
+  --line:#dde6f0;
+  --blue:#1f5fd0;
+  --blue-soft:#e8f0fe;
+  --red:#d94a3d;
+  --red-soft:#fdecea;
+  --green:#0d8a70;
+  --green-soft:#e4f6f1;
+  --amber:#c97b12;
+  --amber-soft:#fdf3e0;
+  --shadow:0 6px 22px rgba(20,50,90,.08);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:linear-gradient(180deg,#eef3f9 0%,#e7eef7 100%);
+  color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+.app{max-width:1560px;margin:0 auto;padding:16px 18px 40px}
+
+/* ---------- 通用按钮 ---------- */
+.btn{border:0;font:inherit;font-size:14px;padding:11px 22px;border-radius:12px;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:#fff;color:#14509c;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.24)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.38)}
+.btn-ghost:hover{background:rgba(255,255,255,.2)}
+.backbtn{display:none;margin-left:auto;background:#f3f7fc;color:var(--ink-2);border:1px solid var(--line);font-size:13px;padding:8px 16px}
+.backbtn:hover{background:#eaf2fc;color:var(--blue);border-color:#bcd4f8}
+.backbtn.show{display:inline-flex}
+
+/* ---------- 首页 ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:24px;padding:42px 44px 36px;
+  background:linear-gradient(135deg,#0c2a55 0%,#14509c 52%,#0c8a72 100%);
+  color:#fff;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;
+  box-shadow:0 20px 50px rgba(12,42,85,.28);margin-bottom:18px;
+}
+.hero::before{
+  content:'';position:absolute;width:520px;height:520px;right:-120px;top:-220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(143,211,255,.35),transparent 68%);
+}
+.hero::after{
+  content:'';position:absolute;width:380px;height:380px;left:-140px;bottom:-240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(20,190,150,.32),transparent 70%);
+}
+.hero-inner{position:relative;z-index:1}
+.kicker{
+  display:inline-block;font-size:11.5px;letter-spacing:2.2px;padding:5px 12px;border-radius:20px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);
+}
+.hero h1{font-size:44px;margin:16px 0 12px;letter-spacing:1.5px;line-height:1.12;font-weight:800}
+.lead{font-size:15px;color:rgba(255,255,255,.84);max-width:560px;line-height:1.85;margin:0}
+.nowrap{white-space:nowrap}
+.hero-actions{display:flex;gap:10px;margin:24px 0 26px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:30px;flex-wrap:wrap}
+.hero-stats b{display:block;font-size:25px;font-family:"Cambria Math","Times New Roman",serif;line-height:1.1}
+.hero-stats span{font-size:11.5px;color:rgba(255,255,255,.66);letter-spacing:.5px}
+.hero-art{position:relative;z-index:1;display:flex;justify-content:center}
+.hero-art svg{width:100%;max-width:320px;height:auto}
+
+.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:14px;margin-bottom:16px}
+.entry{
+  text-align:left;background:#fff;border:1px solid #e4edf7;border-radius:18px;padding:22px 22px 20px;
+  cursor:pointer;transition:.2s cubic-bezier(.2,.7,.3,1);box-shadow:0 4px 16px rgba(20,50,90,.06);font:inherit;
+}
+.entry:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(20,50,90,.14);border-color:#cfe0f5}
+.entry .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.entry h3{margin:0 0 7px;font-size:16.5px;letter-spacing:.4px}
+.entry p{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.7;min-height:44px}
+.entry .go{
+  margin-top:16px;font-size:12.5px;color:var(--blue);font-weight:600;
+  display:flex;align-items:center;gap:6px;transition:gap .18s;
+}
+.entry:hover .go{gap:11px}
+.home-foot{
+  background:#fff;border:1px solid #e4edf7;border-radius:14px;padding:13px 18px;
+  font-size:12.5px;color:var(--ink-3);line-height:1.7;
+}
+.home-foot b{color:var(--ink);font-weight:700;letter-spacing:.5px}
+
+/* ---------- 快速场景 ---------- */
+.presets{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:0 8px 10px}
+.presets .pl{font-size:11px;color:var(--ink-3);letter-spacing:.5px;margin-right:2px}
+.presets button{
+  font:inherit;font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);
+  background:#f8fbff;color:var(--ink-2);cursor:pointer;transition:.15s;
+}
+.presets button:hover{border-color:#9fc0ee;color:var(--blue);background:#eef6ff}
+.presets button:active{transform:scale(.97)}
+
+
+/* 顶栏 */
+.topbar{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between;
+  background:var(--panel);border-radius:16px;box-shadow:0 4px 18px rgba(20,50,90,.07);
+  padding:12px 18px;margin-bottom:16px;border:1px solid #eef3f9;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .logo{
+  width:40px;height:40px;border-radius:11px;flex:none;
+  background:linear-gradient(140deg,#2f7fd0,#15a48c);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;letter-spacing:.5px;
+}
+.brand h1{font-size:17px;margin:0;letter-spacing:.4px;white-space:nowrap}
+.brand p{margin:0;font-size:12px;color:var(--ink-3)}
+.tabs{display:flex;gap:6px;margin-left:auto;background:#f2f6fb;padding:4px;border-radius:11px}
+.tabs button{
+  border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:13.5px;
+  padding:8px 16px;border-radius:8px;cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.tabs button:hover{color:var(--blue)}
+.tabs button.active{background:var(--panel);color:var(--blue);font-weight:600;box-shadow:0 2px 8px rgba(31,95,208,.14)}
+
+.tabpane{display:none}
+.tabpane.active{display:block}
+
+/* 三栏 */
+.bench{display:grid;grid-template-columns:236px minmax(430px,1fr) 376px;gap:14px;align-items:start}
+.bench > *{min-width:0}
+.midcol{min-width:0}
+.panel{background:var(--panel);border-radius:16px;box-shadow:0 4px 18px rgba(20,50,90,.06);padding:15px 16px;min-width:0;border:1px solid #eff4fa}
+.panel h2{
+  font-size:12.5px;margin:0 0 11px;color:#63799a;font-weight:700;
+  letter-spacing:.8px;display:flex;align-items:center;gap:8px;
+}
+.panel h2::before{
+  content:'';width:3px;height:13px;border-radius:2px;flex:none;
+  background:linear-gradient(180deg,#2f7fd0,#15a48c);
+}
+.panel h2 .hint{float:right;letter-spacing:0;text-transform:none;font-weight:400;color:#a9b8c9;font-size:11.5px;margin-left:auto}
+
+/* 库 */
+.chips{display:flex;flex-direction:column;gap:7px}
+.chip{
+  display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;
+  padding:7px 9px;cursor:grab;transition:.16s;background:#fbfdff;user-select:none;
+}
+.chip:hover{border-color:#9fc0ee;background:#f3f8ff;transform:translateX(2px)}
+.chip.sel{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 2px rgba(31,95,208,.12)}
+.chip:active{cursor:grabbing}
+.chip .swatch{width:16px;height:26px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.16)}
+.chip .meta{min-width:0;flex:1}
+.chip .meta b{display:block;font-size:13px;line-height:1.3}
+.chip .meta span{font-size:11px;color:var(--ink-3)}
+.subtitle{font-size:11.5px;color:var(--ink-3);margin:14px 0 7px;letter-spacing:.6px}
+.subtitle:first-of-type{margin-top:0}
+
+/* 舞台 */
+.stage{padding:6px 6px 8px}
+.stage svg{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation}
+
+/* 装置缩放与图例 */
+.device-wrap{overflow:visible;border-radius:12px}
+.device-bar{display:flex;align-items:center;gap:12px;padding:8px 8px 0;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-3)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block}
+.legend .dot-e{width:10px;height:10px;border-radius:50%;background:#1f5fd0;box-shadow:0 0 0 2px #dbe8fb}
+.legend .dot-c{width:10px;height:10px;border-radius:50%;background:#2f7fd0}
+.legend .dot-a{width:10px;height:10px;border-radius:50%;background:#c97b12}
+.legend .dot-i{width:16px;height:3px;border-radius:2px;background:#c97b12}
+.legend .dot-k{width:10px;height:10px;border-radius:50%;background:#8a7bd8}
+.zoombar{margin-left:auto;display:flex;align-items:center;gap:6px}
+.zbtn{width:28px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer;font:inherit;font-size:15px;line-height:1;transition:.15s}
+.zbtn:hover{border-color:#9fc0ee;color:var(--blue)}
+.zbtn.wide{width:auto;padding:0 10px;font-size:11.5px}
+#zoomVal{font-size:11.5px;color:var(--ink-3);min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.switch.small button{padding:5px 10px;font-size:12px}
+.switch.disabled{opacity:.42;pointer-events:none}
+.modebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 8px 8px}
+.switch{display:flex;background:#eef3f9;border-radius:10px;padding:3px;gap:3px}
+.switch button{
+  border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink-2);
+  padding:6px 14px;border-radius:8px;cursor:pointer;transition:.16s;
+}
+.switch button.active{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 2px 6px rgba(31,95,208,.16)}
+.switch button.active.electro{color:var(--green)}
+.modehint{font-size:11.5px;color:var(--ink-3)}
+.spacer{flex:1}
+.ctrl{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);font:inherit;font-size:12px;
+  padding:5px 11px;border-radius:8px;cursor:pointer;transition:.15s;
+}
+.ctrl:hover{border-color:#9fc0ee;color:var(--blue)}
+.ctrl.on{background:var(--blue-soft);border-color:#bcd4f8;color:var(--blue)}
+
+/* 电极槽 */
+.slot rect{transition:stroke .15s,fill .15s}
+.slot:hover rect{stroke:#1f5fd0}
+.slot.over rect{stroke:#1f5fd0;stroke-width:3.2}
+
+/* 电压条 */
+.voltbar{
+  display:none;align-items:center;gap:10px;margin:0 8px 8px;
+  background:#f1f9f6;border:1px solid #cdeade;border-radius:10px;padding:7px 11px;
+}
+.voltbar.show{display:flex}
+.voltbar > span{font-size:12px;color:#0d8a70;font-weight:600}
+.voltbar input[type=range]{flex:1;accent-color:#0d8a70}
+.voltbar b{font-family:"Cambria Math",serif;font-size:14px;color:#0d8a70;width:56px;text-align:right}
+.voltbar .voltth{font-size:11px;color:#7fb3a3;font-weight:400}
+
+/* 读数 */
+.verdict{border-radius:11px;padding:10px 12px;margin-bottom:12px;background:var(--blue-soft);border:1px solid #cfe0fb}
+.verdict .tag{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;
+  padding:2px 8px;border-radius:5px;background:var(--blue);color:#fff;margin-bottom:6px;
+}
+.verdict .sum{font-size:13px;color:#22406b;line-height:1.55}
+.verdict.bad{background:var(--red-soft);border-color:#f6cfca}
+.verdict.bad .tag{background:var(--red)}
+.verdict.bad .sum{color:#8d2b21}
+.verdict.warn{background:var(--amber-soft);border-color:#f3ddba}
+.verdict.warn .tag{background:var(--amber)}
+.verdict.warn .sum{color:#7c5009}
+
+.ecards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.ecard{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfdff}
+.ecard .role{font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:2px}
+.ecard.neg .role{color:#1d6fd0}
+.ecard.pos .role{color:var(--red)}
+.ecard .mat{font-size:12.5px;color:var(--ink-2);margin-bottom:5px}
+.ecard .eq{
+  font-family:"Cambria Math","Times New Roman",serif;font-size:13px;
+  background:#f2f6fb;border-radius:6px;padding:5px 7px;color:#12345c;line-height:1.45;word-break:break-word;
+}
+.ecard .ph{font-size:11.5px;color:var(--ink-3);margin-top:5px;line-height:1.45}
+
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.kv div{background:#f7fafd;border-radius:8px;padding:6px 9px;border:1px solid #eaf1f8}
+.kv b{display:block;font-size:10.5px;color:var(--ink-3);font-weight:400;letter-spacing:.4px}
+.kv span{font-family:"Cambria Math",serif;font-size:14.5px;color:#16365e}
+
+.ions{display:flex;flex-direction:column;gap:6px}
+.ions .row{
+  display:flex;align-items:center;gap:8px;font-size:12.5px;
+  background:#f7fafd;border:1px solid #eaf1f8;border-radius:8px;padding:6px 9px;
+}
+.ions .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.ions .arrow{margin-left:auto;font-weight:700;letter-spacing:1px}
+
+.notes ul{margin:0;padding-left:17px}
+.notes li{font-size:12px;color:var(--ink-2);margin-bottom:5px;line-height:1.5}
+.notes li b{color:var(--ink)}
+
+/* 法拉第 */
+.faraday label{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:12.5px;color:var(--ink-2)}
+.faraday label > span{width:52px;flex:none;color:var(--ink-3);font-size:12px}
+.faraday input[type=range]{flex:1;accent-color:#1f5fd0;height:18px}
+.faraday label > b{width:66px;flex:none;text-align:right;font-family:"Cambria Math",serif;font-size:13.5px;color:#16365e}
+.faraday .outline{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5}
+
+/* 习题 */
+.drill-wrap{max-width:980px;margin:0 auto}
+.drill-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:flex;background:#eef3f9;border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink-2);padding:6px 14px;border-radius:8px;cursor:pointer}
+.seg button.active{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 2px 6px rgba(31,95,208,.16)}
+.score{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+.score b{color:var(--blue);font-size:15px;font-family:"Cambria Math",serif}
+.drill-tip{font-size:12px;color:var(--ink-3);margin:0 4px 12px;line-height:1.6}
+.qcard{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:12px}
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.qnum{width:24px;height:24px;border-radius:7px;background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.qlevel{font-size:11px;padding:1px 8px;border-radius:20px;background:#eef3f8;color:var(--ink-2)}
+.qlevel.adv{background:#fdf3e0;color:#a2650a}
+.qtag{margin-left:auto;font-size:11px;color:#9fb0c4}
+.qstem{font-size:14px;line-height:1.75;margin-bottom:10px;color:#1b2b45}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:.15s;background:#fbfdff;font-size:13.5px;line-height:1.55}
+.opt:hover{border-color:#9fc0ee;background:#f4f9ff}
+.opt .key{width:21px;height:21px;border-radius:6px;background:#eef3f9;color:var(--ink-2);font-size:11.5px;font-weight:700;display:grid;place-items:center;flex:none;margin-top:1px}
+.opt.right{border-color:#7fd1b5;background:#eafaf4}
+.opt.right .key{background:#178f6b;color:#fff}
+.opt.wrong{border-color:#f0aca4;background:#fdeeec}
+.opt.wrong .key{background:var(--red);color:#fff}
+.opt.locked{cursor:default}
+.exp{margin-top:11px;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;background:#f2f8f6;border:1px solid #cfeade}
+.exp.no{background:#fdf3f2;border-color:#f6d3ce}
+.exp b{display:block;margin-bottom:4px}
+.exp p{margin:0 0 8px;color:var(--ink-2)}
+.exp .demo{font-size:11.5px;padding:4px 10px}
+
+/* 视频微课 */
+.video-wrap{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:14px;align-items:start;max-width:1280px;margin:0 auto}
+.video-wrap > *{min-width:0}
+.video-main{padding:14px 14px 12px}
+.vhead{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.vtitle{font-size:16px;font-weight:700;letter-spacing:.4px}
+.vsub{font-size:12px;color:var(--ink-3);margin-top:2px}
+.vhead .ctrl{margin-left:auto;flex:none}
+#vcanvas{width:100%;height:auto;display:block;border-radius:11px;background:#f4f8fd;border:1px solid #e4edf6}
+.vbar{display:flex;align-items:center;gap:11px;margin-top:10px}
+.vprogress{flex:1;height:7px;border-radius:6px;background:#e7eef7;cursor:pointer;overflow:hidden}
+.vfill{height:100%;width:0;background:linear-gradient(90deg,#2f7fd0,#15a48c);border-radius:6px;transition:width .08s linear}
+.vtime{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;min-width:92px;text-align:right}
+.vcap{
+  margin-top:10px;background:#f6faff;border:1px solid #e2edf9;border-radius:10px;
+  padding:10px 13px;font-size:13px;color:#23405f;line-height:1.65;min-height:44px;
+}
+.vquiz{margin-top:10px}
+.vq{border:1px solid #e2edf9;border-radius:11px;padding:12px 14px;background:#fbfdff}
+.vq .qt{font-size:13px;font-weight:600;margin-bottom:8px;color:#1b2b45}
+.vq .qo{display:flex;flex-wrap:wrap;gap:8px}
+.vq .qo button{
+  border:1px solid var(--line);background:#fff;font:inherit;font-size:12.5px;color:var(--ink-2);
+  padding:6px 13px;border-radius:8px;cursor:pointer;transition:.15s;
+}
+.vq .qo button:hover{border-color:#9fc0ee;color:var(--blue)}
+.vq .qo button.right{border-color:#7fd1b5;background:#eafaf4;color:#0f7a5c}
+.vq .qo button.wrong{border-color:#f0aca4;background:#fdeeec;color:#a33127}
+.vq .qw{font-size:12px;color:var(--ink-2);margin-top:9px;line-height:1.6;display:none}
+.vq.done .qw{display:block}
+.video-side h2{margin-bottom:8px}
+.vrow{
+  display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;
+  padding:8px 10px;margin-bottom:7px;cursor:pointer;transition:.15s;background:#fbfdff;
+}
+.vrow:hover{border-color:#9fc0ee;background:#f4f9ff}
+.vrow.active{border-color:var(--blue);background:var(--blue-soft)}
+.vrow .no{width:20px;height:20px;border-radius:6px;background:#eef3f9;color:var(--ink-2);font-size:11px;font-weight:700;display:grid;place-items:center;flex:none;margin-top:1px}
+.vrow.active .no{background:var(--blue);color:#fff}
+.vrow .t{font-size:12.5px;line-height:1.4}
+.vrow .t small{display:block;color:var(--ink-3);font-size:11px}
+.vrow .d{margin-left:auto;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+.chap{display:flex;gap:8px;font-size:12px;color:var(--ink-2);padding:5px 4px;cursor:pointer;border-radius:7px}
+.chap:hover{background:#f2f8ff;color:var(--blue)}
+.chap b{color:#9fb0c4;font-weight:400;font-variant-numeric:tabular-nums;flex:none}
+.vnote{font-size:11px;color:#9aabbd;line-height:1.6;margin-top:14px;border-top:1px dashed #e4edf6;padding-top:10px}
+
+.empty-hint{
+  font-size:11.5px;color:var(--ink-3);line-height:1.55;
+  background:#f7fafd;border:1px dashed #d7e3f0;border-radius:9px;padding:8px 10px;margin-top:12px;
+}
+.foot{
+  margin-top:16px;text-align:center;font-size:11.5px;color:#9aabbd;
+  display:flex;justify-content:center;gap:14px;flex-wrap:wrap;
+}
+@media (max-width:1240px){
+  .bench{grid-template-columns:220px minmax(0,1fr)}
+  .readout{grid-column:1 / -1}
+}
+@media (max-width:1080px){
+  .video-wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:1000px){
+  .hero{grid-template-columns:1fr;padding:32px 28px 28px}
+  .hero-art{display:none}
+  .hero h1{font-size:36px}
+  .hero-stats{gap:22px}
+  .entries{grid-template-columns:minmax(0,1fr);gap:12px}
+  .entry p{min-height:0}
+}
+@media (max-width:860px){
+  .bench{display:flex;flex-direction:column}
+  .midcol{order:1}
+  .library{order:2}
+  .readout{order:3}
+  .brand h1{font-size:15px;white-space:normal}
+  .hero h1{font-size:30px;letter-spacing:1px}
+  .hero{padding:26px 20px 24px;border-radius:18px}
+  .hero-stats{gap:16px 24px}
+  .hero-stats b{font-size:21px}
+  .btn{padding:10px 18px;font-size:13px}
+  .backbtn{padding:7px 12px;font-size:12px}
+  .tabs{width:100%;margin-left:0;justify-content:space-between}
+  .tabs button{flex:1;padding:8px 6px;font-size:12.5px}
+  .ecards{grid-template-columns:1fr}
+  .drill-head{gap:8px}
+  .score{margin-left:0;width:100%}
+  .vtime{min-width:78px;font-size:11px}
+  .voltbar .voltth{display:none}
+}
+/* =====================================================================
+   v7 视觉精修（覆盖上层规则）
+   ===================================================================== */
+:root{
+  --bg:#F4F2EE;
+  --panel:#FFFFFF;
+  --ink:#0F141C;
+  --ink-2:#4A5464;
+  --ink-3:#8B95A3;
+  --line:rgba(15,20,28,.10);
+  --blue:#1B4D8F;
+  --blue-soft:#EDF2F9;
+  --red:#B23A2F;
+  --red-soft:#FBEEEB;
+  --green:#0E6B5E;
+  --green-soft:#E9F4F1;
+  --amber:#A9762C;
+  --amber-soft:#FAF3E8;
+  --shadow:0 1px 2px rgba(15,20,28,.035), 0 14px 34px -22px rgba(15,20,28,.22);
+  --radius:14px;
+}
+body{
+  background:
+    radial-gradient(1100px 700px at 12% -12%, #FBFAF7 0%, rgba(251,250,247,0) 55%),
+    radial-gradient(900px 620px at 102% -4%, #EFF4F2 0%, rgba(239,244,242,0) 52%),
+    var(--bg);
+  color:var(--ink);
+  letter-spacing:.2px;
+}
+.app{max-width:1520px;padding:18px 20px 44px}
+
+/* 顶栏 */
+.topbar{
+  background:rgba(255,255,255,.74);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 1px 2px rgba(15,20,28,.035);
+  padding:12px 20px;margin-bottom:18px;
+}
+.brand .logo{
+  width:36px;height:36px;border-radius:9px;font-size:14px;letter-spacing:0;
+  background:#0F141C;background-image:none;box-shadow:none;
+}
+.brand h1{font-size:15px;font-weight:600;letter-spacing:.8px}
+.brand p{font-size:11px;color:var(--ink-3);letter-spacing:.4px;margin-top:1px}
+
+/* 按钮 */
+.btn{border-radius:9px;padding:11px 20px;font-size:13px;letter-spacing:.6px}
+.btn-primary{background:#0F141C;color:#fff;box-shadow:0 10px 24px -16px rgba(15,20,28,.9)}
+.btn-primary:hover{background:#1A2230;transform:translateY(-1px);box-shadow:0 16px 30px -18px rgba(15,20,28,.9)}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.26);color:rgba(255,255,255,.9)}
+.btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
+.hero .btn-primary{background:#F6F5F1;color:#0F141C;box-shadow:0 12px 26px -18px rgba(0,0,0,.9)}
+.hero .btn-primary:hover{background:#fff;color:#0F141C}
+.hero .btn-ghost{color:rgba(255,255,255,.88)}
+.backbtn{background:transparent;border:1px solid var(--line);color:var(--ink-2);border-radius:9px;font-size:12.5px;letter-spacing:.5px}
+.backbtn:hover{background:#fff;border-color:rgba(15,20,28,.22);color:var(--ink)}
+
+/* 首页 Hero */
+.hero{
+  background:linear-gradient(135deg,#0B1017 0%,#141D2B 52%,#0E2A29 100%);
+  border-radius:20px;padding:44px 46px 38px;
+  box-shadow:0 40px 80px -60px rgba(10,14,20,.9), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hero::before{width:640px;height:640px;right:-200px;top:-280px;
+  background:radial-gradient(circle,rgba(43,179,163,.20),rgba(43,179,163,0) 66%);}
+.hero::after{width:460px;height:460px;left:-180px;bottom:-280px;
+  background:radial-gradient(circle,rgba(176,122,60,.16),rgba(176,122,60,0) 70%);}
+.kicker{
+  background:transparent;border:1px solid rgba(255,255,255,.16);
+  color:rgba(255,255,255,.62);font-size:10px;letter-spacing:3px;padding:6px 13px;
+}
+.hero h1{
+  font-family:"Microsoft YaHei Light","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:43px;font-weight:300;letter-spacing:3px;line-height:1.12;margin:16px 0 12px;
+  color:#fff;
+}
+.lead{color:rgba(255,255,255,.62);font-weight:300;font-size:14px;letter-spacing:.6px;line-height:1.95}
+.hero-actions{margin:22px 0 24px}
+.hero-stats{gap:30px}
+.hero-stats b{font-size:27px;font-weight:300;letter-spacing:1px;color:#fff}
+.hero-stats span{color:rgba(255,255,255,.42);font-size:10.5px;letter-spacing:1.6px}
+.hero-art svg{max-width:300px;opacity:.95}
+
+/* 入口卡 */
+.entries{gap:14px;margin-bottom:18px}
+.entry{
+  position:relative;border:1px solid var(--line);border-radius:16px;padding:24px 24px 22px;
+  box-shadow:none;transition:transform .25s cubic-bezier(.2,.7,.3,1), box-shadow .25s, border-color .25s;
+}
+.entry:hover{transform:translateY(-3px);border-color:rgba(15,20,28,.2);
+  box-shadow:0 28px 44px -34px rgba(15,20,28,.55)}
+.entry::after{
+  position:absolute;top:20px;right:22px;font-size:10.5px;letter-spacing:1.4px;
+  color:rgba(15,20,28,.18);font-variant-numeric:tabular-nums;
+}
+.entry:nth-child(1)::after{content:'01'}
+.entry:nth-child(2)::after{content:'02'}
+.entry:nth-child(3)::after{content:'03'}
+.entry .ic{width:40px;height:40px;border-radius:10px;margin-bottom:18px}
+.entry .ic svg{width:19px;height:19px}
+.entry h3{font-size:15px;font-weight:600;letter-spacing:1px;margin-bottom:8px}
+.entry p{font-size:12px;color:var(--ink-3);line-height:1.85;letter-spacing:.3px}
+.entry .go{font-size:11px;letter-spacing:1.4px;color:var(--ink);text-transform:uppercase;margin-top:18px}
+.entry .go svg{width:12px;height:12px}
+.home-foot{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.6);
+  font-size:12px;color:var(--ink-3);letter-spacing:.3px;padding:14px 18px}
+.home-foot b{letter-spacing:1.4px;font-size:11px;color:var(--ink-2)}
+
+/* 面板 */
+.panel{border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(15,20,28,.03);background:#fff}
+.panel h2{
+  font-size:10.5px;letter-spacing:2.2px;color:var(--ink-3);font-weight:600;
+  text-transform:uppercase;margin-bottom:12px;
+}
+.panel h2::before{width:16px;height:1px;border-radius:0;background:var(--ink-3)}
+.panel h2 .hint{font-size:10.5px;letter-spacing:.4px;text-transform:none;color:#AEB6C2}
+
+/* 器材卡 */
+.chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px}
+.chip:hover{border-color:rgba(15,20,28,.22);background:#FCFCFB;transform:translateX(2px)}
+.chip.sel{border-color:#0F141C;background:#F6F7F6;box-shadow:inset 0 0 0 1px #0F141C}
+.chip .swatch{width:14px;height:24px;border-radius:2px}
+.chip .meta b{font-size:12.5px;letter-spacing:.4px}
+.chip .meta span{font-size:10.5px;color:var(--ink-3)}
+.subtitle{font-size:10.5px;letter-spacing:1.6px;color:var(--ink-3)}
+.empty-hint{font-size:11px;border-radius:10px;border-color:rgba(15,20,28,.12);background:#FBFAF7;color:var(--ink-3)}
+
+/* 开关与控件 */
+.switch{background:#F1EFEA;border-radius:9px}
+.switch button{border-radius:7px;font-size:12px;letter-spacing:.5px}
+.switch button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,20,28,.12);font-weight:600}
+.switch button.active.electro{color:var(--green)}
+.ctrl{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:11.5px;letter-spacing:.4px;color:var(--ink-2)}
+.ctrl:hover{border-color:rgba(15,20,28,.24);color:var(--ink);background:#FCFCFB}
+.ctrl.on{background:#F3F2EE;border-color:rgba(15,20,28,.16);color:var(--ink)}
+
+/* 预设 */
+.presets .pl{font-size:10px;letter-spacing:1.6px;color:#AEB6C2}
+.presets button{border-radius:999px;font-size:11.5px;letter-spacing:.4px;background:#fff;border-color:var(--line);color:var(--ink-2)}
+.presets button:hover{background:#0F141C;border-color:#0F141C;color:#fff}
+
+/* 读数 */
+.verdict{background:#F8FAF9;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:12px 14px}
+.verdict .tag{background:transparent;color:var(--blue);font-size:10px;letter-spacing:2px;padding:0;margin-bottom:7px}
+.verdict .sum{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.verdict.bad{border-left-color:var(--red);background:#FCF6F5}
+.verdict.bad .tag{color:var(--red)}
+.verdict.warn{border-left-color:var(--amber);background:#FCF9F3}
+.verdict.warn .tag{color:var(--amber)}
+.ecard{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 11px}
+.ecard .role{font-size:10px;letter-spacing:1.6px}
+.ecard .mat{font-size:11.5px;color:var(--ink-3)}
+.ecard .eq{background:#F7F8F7;border-radius:7px;font-size:12.5px;color:var(--ink)}
+.ecard .ph{font-size:11px;line-height:1.6}
+.kv div{background:#FBFAF7;border:1px solid rgba(15,20,28,.06);border-radius:9px}
+.kv b{font-size:10px;letter-spacing:1px}
+.kv span{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ions .row{background:#FBFAF7;border:1px solid rgba(15,20,28,.06);border-radius:9px;font-size:12px}
+.notes li{font-size:11.5px;line-height:1.75;color:var(--ink-2)}
+
+/* 图例与缩放 */
+.device-bar{padding:10px 10px 2px;border-top:1px solid rgba(15,20,28,.06);margin-top:6px}
+.legend{font-size:10.5px;letter-spacing:.4px;color:var(--ink-3)}
+.zbtn{border-color:var(--line);border-radius:7px;height:24px;width:26px;font-size:13px}
+#zoomVal{font-size:10.5px;letter-spacing:.6px}
+
+/* 页脚 */
+.foot{font-size:10.5px;letter-spacing:1px;color:#AEB6C2;margin-top:22px}
+
+@media (max-width:1000px){
+  .hero{padding:36px 28px 32px;border-radius:16px}
+  .hero h1{font-size:34px;letter-spacing:2px}
+  .lead{font-size:13px}
+}
+@media (max-width:860px){
+  .app{padding:12px 12px 32px}
+  .hero{padding:28px 20px 26px;border-radius:14px}
+  .hero h1{font-size:28px;letter-spacing:1.5px}
+  .hero-stats{gap:18px 24px}
+  .hero-stats b{font-size:21px}
+  .entry{padding:20px}
+  .topbar{padding:10px 14px}
+}
+/* 习题配色微调 */.opt{border-radius:9px;background:#fff}
+.opt:hover{border-color:rgba(15,20,28,.22);background:#FCFCFB}
+.opt.right{border-color:#B7DCCD;background:#F4FAF7}
+.opt.right .key{background:#2C8A6D}
+.opt.wrong{border-color:#E7BEB7;background:#FCF2F0}
+.opt.wrong .key{background:#B23A2F}
+.exp{background:#F4FAF7;border-color:#D3E9DF;border-radius:9px}
+.exp.no{background:#FCF3F1;border-color:#EED4CE}
+.qcard{box-shadow:0 1px 2px rgba(15,20,28,.035);border:1px solid var(--line);border-radius:14px}
+.qlevel{background:#F1EFEA;color:var(--ink-2)}
+.qnum{background:#0F141C}
+.seg{background:#F1EFEA}
+.seg button.active{color:var(--ink)}
+/* 能斯特与知识页 */
+.notation{
+  margin-top:9px;font-family:"Cambria Math","Times New Roman",serif;font-size:12.5px;
+  color:#16365e;background:#F7F8F7;border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;text-align:center;letter-spacing:.2px;
+}
+.notes-wrap{max-width:1080px;margin:0 auto}
+.notes-head{margin:0 4px 16px}
+.notes-head h1{font-size:26px;font-weight:300;letter-spacing:3px;margin:0 0 8px}
+.notes-head p{margin:0;font-size:12.5px;color:var(--ink-3);letter-spacing:.4px}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.notes-grid .panel h2{margin-bottom:12px}
+.cmp{width:100%;border-collapse:collapse;font-size:12.5px}
+.cmp th,.cmp td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(15,20,28,.07);vertical-align:top}
+.cmp th{font-weight:600;color:var(--ink);font-size:12px;letter-spacing:.4px}
+.cmp td:first-child{color:var(--ink-3);width:88px;font-size:11.5px}
+.cmp tr:last-child td{border-bottom:0}
+.cmp .g{color:#1B4D8F}
+.cmp .e{color:#0E6B5E}
+.fml{display:flex;flex-direction:column;gap:9px}
+.fml div{background:#FBFAF7;border:1px solid rgba(15,20,28,.06);border-radius:9px;padding:8px 11px}
+.fml b{display:block;font-size:10px;letter-spacing:1.2px;color:var(--ink-3);font-weight:600;margin-bottom:3px}
+.fml span{font-family:"Cambria Math","Times New Roman",serif;font-size:13.5px;color:#16365e}
+.rule{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;font-size:12.5px;line-height:1.7}
+.rule i{
+  width:18px;height:18px;border-radius:5px;flex:none;display:grid;place-items:center;
+  background:#0F141C;color:#fff;font-size:10px;font-style:normal;margin-top:2px;
+}
+.rule b{font-weight:600}
+.tagline{
+  margin-top:14px;text-align:center;font-size:13px;color:var(--ink-2);letter-spacing:.6px;
+  padding:14px;border-top:1px solid rgba(15,20,28,.08);
+}
+@media (max-width:900px){
+  .notes-grid{grid-template-columns:minmax(0,1fr)}
+}
+/* 微观界面 */
+.micro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.micro-cell{background:#F7FAF9;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.micro-cell canvas{width:100%;height:auto;display:block}
+.micro-cap{font-size:11px;color:var(--ink-3);padding:7px 9px;text-align:center;border-top:1px solid rgba(15,20,28,.06);letter-spacing:.3px}
+@media (max-width:760px){.micro-grid{grid-template-columns:minmax(0,1fr)}}
+/* 投屏模式 / 回顶 */
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.top-actions .backbtn{margin-left:0}
+.toTop{
+  position:fixed;right:22px;bottom:22px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:16px;cursor:pointer;
+  box-shadow:0 8px 22px rgba(15,20,28,.14);display:none;z-index:60;transition:.18s;
+}
+.toTop:hover{color:var(--ink);border-color:rgba(15,20,28,.24)}
+.toTop.show{display:block}
+body.present .library{display:none}
+body.present .bench{grid-template-columns:minmax(0,1fr) 430px}
+body.present .panel h2{font-size:13px}
+body.present .kv span{font-size:16.5px}
+body.present .ecard .eq{font-size:15px}
+body.present .ecard .role{font-size:11.5px}
+body.present .verdict .sum{font-size:15px}
+body.present .notes li{font-size:13.5px;line-height:1.8}
+body.present .entry h3{font-size:17px}
+@media (max-width:1000px){ body.present .bench{grid-template-columns:minmax(0,1fr)} }
+/* 帮助弹窗 */
+.modal{
+  position:fixed;inset:0;background:rgba(15,20,28,.45);display:none;
+  align-items:center;justify-content:center;z-index:100;padding:20px;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+.modal.show{display:flex}
+.modal-card{
+  background:#fff;border-radius:16px;padding:26px 26px 22px;max-width:520px;width:100%;
+  box-shadow:0 30px 70px -30px rgba(15,20,28,.6);
+}
+.modal-card h3{margin:0 0 16px;font-size:18px;letter-spacing:1px;font-weight:600}
+.help-step{display:flex;gap:12px;margin-bottom:14px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+.help-step>b{color:var(--ink);font-size:11px;letter-spacing:1px;flex:none;padding-top:3px}
+.help-step b{color:var(--ink)}
+.help-keys{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 18px;font-size:11.5px;color:var(--ink-3)}
+.help-keys kbd{
+  display:inline-block;min-width:20px;text-align:center;padding:2px 6px;margin-right:4px;
+  border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:#F7F8F7;
+  font-family:inherit;font-size:11px;color:var(--ink-2);
+}
+.modal-card .btn{width:100%;justify-content:center;background:#0F141C;color:#fff}
+/* 知识地图 */
+.map{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.map .node{
+  flex:1;min-width:120px;background:#FBFAF7;border:1px solid rgba(15,20,28,.08);border-radius:11px;
+  padding:10px 11px;text-align:center;
+}
+.map .node b{display:block;font-size:11.5px;color:var(--ink);letter-spacing:.4px;margin-bottom:4px}
+.map .node span{font-family:"Cambria Math",serif;font-size:12px;color:#4A5464;line-height:1.5;display:block}
+.map .arrow{align-self:center;color:#B6BFCA;font-size:14px}
+/* 错题本 */
+.errbook{display:flex;flex-wrap:wrap;gap:7px;margin:0 4px 10px;align-items:center}
+.errbook .lb{font-size:11px;color:var(--ink-3);letter-spacing:1px}
+.errbook .tagx{
+  font-size:11px;padding:3px 9px;border-radius:20px;background:#FCF2F0;color:#8d2b21;
+  border:1px solid #EED4CE;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">e⁻</div>
+      <div>
+        <h1>电化学双向实验室</h1>
+        <p id="crumb">原电池 ⇄ 电解池 · 交互式学习网页</p>
+      </div>
+    </div>
+    <div class="top-actions"><button class="ctrl" id="helpBtn" title="使用说明">? 帮助</button><button class="ctrl" id="presentBtn">投屏模式</button><button class="btn btn-ghost backbtn" id="backBtn">← 返回首页</button></div>
+  </header>
+
+  <!-- ================= 首页 ================= -->
+  <section class="tabpane active" id="pane-home">
+    <div class="hero">
+      <div class="hero-inner">
+        <span class="kicker">物理化学 · 电化学</span>
+        <h1>电子去哪儿了？</h1>
+        <p class="lead">同一套装置、两个方向。自由装配电极，看电子与离子各走各的路；再用电动势、<span class="nowrap">ΔG</span> 和法拉第定律，把看到的现象算成数据。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-go="bench">进入实验台 →</button>
+          <button class="btn btn-ghost" data-go="video">先看一段微课</button>
+        </div>
+        <div class="hero-stats">
+          <div><b>6</b><span>种电极材料</span></div>
+          <div><b>6</b><span>种电解质</span></div>
+          <div><b>20</b><span>道分级习题</span></div>
+          <div><b>3</b><span>段动画微课</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 320 300">
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8fd3ff" stop-opacity=".95"/>
+              <stop offset="100%" stop-color="#2f7fd0" stop-opacity=".55"/>
+            </linearGradient>
+          </defs>
+          <rect x="56" y="70" width="208" height="170" rx="14" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="3"/>
+          <rect x="60" y="140" width="200" height="96" rx="10" fill="url(#hg)" opacity=".75"/>
+          <rect x="105" y="52" width="17" height="140" rx="4" fill="#cfd8e3"/>
+          <rect x="198" y="52" width="17" height="140" rx="4" fill="#d98b45"/>
+          <path d="M113,52 V30 H207 V52" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="160" cy="30" r="13" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+          <circle cx="160" cy="30" r="3" fill="#fff"/>
+          <circle cx="140" cy="30" r="4" fill="#8fd3ff"/>
+          <circle cx="182" cy="30" r="4" fill="#8fd3ff"/>
+          <circle cx="120" cy="200" r="5" fill="#8fd3ff"/>
+          <circle cx="200" cy="185" r="5" fill="#ffd18f"/>
+          <circle cx="168" cy="215" r="4" fill="#8fd3ff"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="entries">
+      <button class="entry" data-go="bench">
+        <span class="ic" style="background:linear-gradient(140deg,#e8f1ff,#d3e5ff);color:#1f5fd0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 3v9a7 7 0 0 0 14 0V3"/><path d="M5 7h14"/><path d="M12 12v3"/>
+          </svg>
+        </span>
+        <h3>实验台</h3>
+        <p>自由选择电极与电解质，拖进装置；电子、离子各自流动，数据实时同步。</p>
+        <span class="go">进入实验台 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+
+      <button class="entry" data-go="drill">
+        <span class="ic" style="background:linear-gradient(140deg,#fff3e0,#ffe4bf);color:#c97b12">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>
+          </svg>
+        </span>
+        <h3>习题专区</h3>
+        <p>基础 8 题、拔高 12 题（含能斯特、平衡常数、电池符号、超电势）。</p>
+        <span class="go">开始练习 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+
+      <button class="entry" data-go="video">
+        <span class="ic" style="background:linear-gradient(140deg,#e6f7f1,#ccf0e4);color:#0d8a70">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <h3>视频微课</h3>
+        <p>三段一分钟动画：电子为什么自己跑、被推着走的反应、谁先放电。</p>
+        <span class="go">观看微课 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+
+      <button class="entry" data-go="notes">
+        <span class="ic" style="background:linear-gradient(140deg,#eef0f4,#dfe3ea);color:#2b3442">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 8h7M8 12h5"/>
+          </svg>
+        </span>
+        <h3>知识要点</h3>
+        <p>两池对比、放电顺序、五个核心公式、五条高频误区，一页收口。</p>
+        <span class="go">查看总结 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
+
+    <div class="home-foot">
+      <b>怎么用</b>　先点上面任意一张卡片进入模块，左上角可随时返回首页。实验台里也可以直接点「快速场景」按钮，一键摆好常见装置。
+    </div>
+  </section>
+
+  <!-- ================= 实验台 ================= -->
+  <section class="tabpane" id="pane-bench">
+    <div class="bench">
+
+      <!-- 左：器材库 -->
+      <div class="panel library">
+        <h2>电极材料</h2>
+        <div class="chips" id="elChips"></div>
+        <div class="subtitle">电解质溶液</div>
+        <div class="chips" id="solChips"></div>
+        <div class="empty-hint">点选材料后，再点电极槽即可装入；也可直接把卡片<b>拖</b>到槽位上。点已装好的电极可取下。</div>
+      </div>
+
+      <!-- 中：装置 + 定量 -->
+      <div class="midcol">
+        <div class="panel stage">
+          <div class="modebar">
+            <div class="switch" id="modeSwitch">
+              <button data-mode="galvanic" class="active">原电池</button>
+              <button data-mode="electrolytic">电解池</button>
+            </div>
+            <div class="switch small" id="cellSwitch">
+              <button data-cell="single" class="active">单液</button>
+              <button data-cell="dual">双液·盐桥</button>
+            </div>
+            <span class="modehint" id="modeHint"></span>
+            <span class="spacer"></span>
+            <button class="ctrl on" id="playBtn">⏸ 暂停</button>
+            <button class="ctrl" id="resetBtn">↺ 重置</button>
+            <button class="ctrl" id="linkBtn">🔗 复制状态链接</button>
+          </div>
+
+          <div class="presets">
+            <span class="pl">快速场景</span>
+            <button data-preset="galvanic|Zn|Cu|CuSO4|2">锌铜原电池</button>
+            <button data-preset="galvanic|Zn|Cu|CuSO4|2|dual">双液·盐桥</button>
+            <button data-preset="galvanic|Cu|Cu|CuSO4|2|dual|-2|0">浓差电池</button>
+            <button data-preset="galvanic|Zn|Cu|H2SO4|2">锌铜稀硫酸</button>
+            <button data-preset="electrolytic|C|C|NaCl|2.6">电解食盐水</button>
+            <button data-preset="electrolytic|Pt|Cu|CuSO4|2">电镀铜</button>
+            <button data-preset="electrolytic|Cu|Pt|CuSO4|3">电解硫酸铜</button>
+            <button data-preset="galvanic|Zn|Cu|NaCl|2">吸氧腐蚀</button>
+          </div>
+
+          <div class="voltbar" id="voltBar">
+            <span>电源电压</span>
+            <input type="range" id="voltRange" min="0.5" max="5" step="0.1" value="2.0">
+            <b id="voltVal">2.0 V</b>
+            <span class="voltth">理论分解电压 = E(阳极) − E(阴极)</span>
+          </div>
+
+          <div class="device-wrap" id="deviceWrap">
+          <svg id="device" viewBox="0 0 760 570" role="img" aria-label="电化学装置示意图">
+            <defs>
+              <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".7"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity=".2"/>
+              </linearGradient>
+              <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#c97b12"/>
+              </marker>
+              <marker id="ahR" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto">
+                <path d="M6,0 L0,3 L6,6 Z" fill="#c97b12"/>
+              </marker>
+              <linearGradient id="gZn" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8e99a5"/><stop offset="32%" stop-color="#c8d1da"/>
+                <stop offset="62%" stop-color="#b3bdc7"/><stop offset="100%" stop-color="#7d8792"/>
+              </linearGradient>
+              <linearGradient id="gFe" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8b867d"/><stop offset="34%" stop-color="#c2bcb1"/>
+                <stop offset="68%" stop-color="#a9a399"/><stop offset="100%" stop-color="#7a756c"/>
+              </linearGradient>
+              <linearGradient id="gCu" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8f5220"/><stop offset="30%" stop-color="#d18a45"/>
+                <stop offset="60%" stop-color="#b96c2c"/><stop offset="100%" stop-color="#7d4417"/>
+              </linearGradient>
+              <linearGradient id="gAg" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#a8b2bc"/><stop offset="34%" stop-color="#e8eef4"/>
+                <stop offset="66%" stop-color="#cdd6de"/><stop offset="100%" stop-color="#9aa5b0"/>
+              </linearGradient>
+              <linearGradient id="gPt" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#b8c1c9"/><stop offset="36%" stop-color="#f2f6f9"/>
+                <stop offset="70%" stop-color="#dde4ea"/><stop offset="100%" stop-color="#aab4bd"/>
+              </linearGradient>
+              <radialGradient id="ionCat" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#a9ccf5"/><stop offset="55%" stop-color="#3f8ae0"/><stop offset="100%" stop-color="#1d5aa8"/>
+              </radialGradient>
+              <radialGradient id="ionAn" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#f6d3a0"/><stop offset="55%" stop-color="#d99141"/><stop offset="100%" stop-color="#a86a22"/>
+              </radialGradient>
+              <linearGradient id="gC" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#22262c"/><stop offset="34%" stop-color="#4a5058"/>
+                <stop offset="66%" stop-color="#343a42"/><stop offset="100%" stop-color="#1b1f24"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 导线 -->
+            <path id="wire" d="M298,128 V58 H462 V128" fill="none" stroke="#7c8ba0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text id="sysTitle" x="26" y="38" font-size="12.5" font-weight="700" fill="#0F141C" letter-spacing="0.5"></text>
+            <text id="sysSub" x="26" y="56" font-size="10.5" fill="#9fb0c4"></text>
+            <text id="wireLabel" x="380" y="34" text-anchor="middle" font-size="11.5" fill="#8496ad"></text>
+
+            <!-- 电流方向 -->
+            <g id="iArrow">
+              <line id="iLine" x1="352" y1="16" x2="408" y2="16" stroke="#c97b12" stroke-width="1.8" marker-end="url(#ah)"/>
+              <text id="iText" x="380" y="10" text-anchor="middle" font-size="10.5" fill="#c97b12"></text>
+            </g>
+
+            <!-- 电流表 / 电源 -->
+            <g id="meterG">
+              <circle cx="380" cy="58" r="29" fill="#fff" stroke="#7c8ba0" stroke-width="3"/>
+              <text x="380" y="44" text-anchor="middle" font-size="10" fill="#8496ad">A</text>
+              <line id="needle" x1="380" y1="72" x2="380" y2="42" stroke="#d94a3d" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="380" cy="72" r="3" fill="#d94a3d"/>
+            </g>
+            <g id="sourceG" style="display:none">
+              <rect x="336" y="36" width="88" height="44" rx="7" fill="#fff" stroke="#5b6b80" stroke-width="2.4"/>
+              <line x1="356" y1="47" x2="356" y2="69" stroke="#0F141C" stroke-width="2.4"/>
+              <line x1="363" y1="52" x2="363" y2="64" stroke="#0F141C" stroke-width="4.2"/>
+              <line x1="374" y1="47" x2="374" y2="69" stroke="#0F141C" stroke-width="2.4"/>
+              <line x1="381" y1="52" x2="381" y2="64" stroke="#0F141C" stroke-width="4.2"/>
+              <text x="350" y="45" text-anchor="middle" font-size="8.5" fill="#5b6b80">+</text>
+              <text x="388" y="45" text-anchor="middle" font-size="8.5" fill="#5b6b80">−</text>
+              <text x="410" y="62" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F141C" id="voltTxt">2.0V</text>
+              <text x="380" y="94" text-anchor="middle" font-size="9.5" fill="#9fb0c4">直流电源</text>
+            </g>
+
+            <!-- 电解池电流表（挂在右支路） -->
+            <g id="meterSmall" style="display:none">
+              <circle cx="298" cy="92" r="14" fill="#fff" stroke="#7c8ba0" stroke-width="2.2"/>
+              <text x="298" y="85" text-anchor="middle" font-size="7" fill="#8496ad">A</text>
+              <line id="needle2" x1="298" y1="104" x2="298" y2="92" stroke="#d94a3d" stroke-width="1.8"/>
+            </g>
+
+            <!-- 单液装置 -->
+            <g id="devSingle">
+              <ellipse cx="380" cy="416" rx="196" ry="15" fill="#0F141C" opacity=".055"/>
+              <rect x="200" y="152" width="360" height="256" rx="18" fill="url(#glass)" stroke="#C3CFDC" stroke-width="3.5"/>
+              <path id="liquid" d="" fill="#cfe6f7" opacity=".92"/>
+              <ellipse id="liquidTop" cx="380" cy="206" rx="176" ry="12" fill="#ffffff" opacity=".45"/>
+              <g stroke="#9FB0C4" stroke-width="1.1" opacity=".45">
+                <line x1="209" y1="248" x2="227" y2="248"/>
+                <line x1="209" y1="288" x2="227" y2="288"/>
+                <line x1="209" y1="328" x2="227" y2="328"/>
+                <line x1="209" y1="368" x2="227" y2="368"/>
+              </g>
+              <rect x="216" y="176" width="11" height="186" rx="5.5" fill="#ffffff" opacity=".3"/>
+              <text id="prodL" x="266" y="300" text-anchor="end" font-size="11.5" font-weight="700" fill="#16233A" stroke="#ffffff" stroke-width="2.6" paint-order="stroke"></text>
+              <text id="prodR" x="494" y="300" text-anchor="start" font-size="11.5" font-weight="700" fill="#16233A" stroke="#ffffff" stroke-width="2.6" paint-order="stroke"></text>
+              <text id="solLabel" x="380" y="440" text-anchor="middle" font-size="13" fill="#4b5f7a"></text>
+              <text id="solTag" x="380" y="458" text-anchor="middle" font-size="11" fill="#9fb0c4"></text>
+            </g>
+
+            <!-- 双液 + 盐桥 -->
+            <g id="devDual" style="display:none">
+              <rect x="228" y="170" width="140" height="238" rx="12" fill="url(#glass)" stroke="#b9c9db" stroke-width="4"/>
+              <path id="liquidL" d="M232,220 L364,220 L364,392 Q364,406 350,406 L246,406 Q232,406 232,392 Z" fill="#eef4fa" opacity=".92"/>
+              <ellipse cx="298" cy="220" rx="66" ry="7" fill="#ffffff" opacity=".38"/>
+              <rect x="392" y="170" width="140" height="238" rx="12" fill="url(#glass)" stroke="#b9c9db" stroke-width="4"/>
+              <path id="liquidR" d="M396,220 L528,220 L528,392 Q528,406 514,406 L410,406 Q396,406 396,392 Z" fill="#5fb0e6" opacity=".92"/>
+              <ellipse cx="462" cy="220" rx="66" ry="7" fill="#ffffff" opacity=".38"/>
+
+              <!-- 盐桥 -->
+              <path id="bridgeOuter" d="M352,300 L352,152 Q352,138 366,138 L394,138 Q408,138 408,152 L408,300"
+                    fill="none" stroke="#c3d3e2" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="bridgeInner" d="M352,300 L352,152 Q352,138 366,138 L394,138 Q408,138 408,152 L408,300"
+                    fill="none" stroke="#f2f8ff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M352,300 L352,152 Q352,138 366,138 L394,138 Q408,138 408,152 L408,300"
+                    fill="none" stroke="#a9bfd6" stroke-width="1.2" stroke-dasharray="4 5" opacity=".8"/>
+              <text x="380" y="122" text-anchor="middle" font-size="11.5" fill="#5d7590" font-weight="700">盐桥 KNO₃</text>
+
+              <text id="solLLabel" x="298" y="436" text-anchor="middle" font-size="12.5" fill="#4b5f7a"></text>
+              <text id="solRLabel" x="462" y="436" text-anchor="middle" font-size="12.5" fill="#4b5f7a"></text>
+              <text x="380" y="462" text-anchor="middle" font-size="11" fill="#9fb0c4">两池通过盐桥构成闭合回路</text>
+            </g>
+
+            <!-- 电极槽 -->
+            <g id="slotL" class="slot" style="cursor:pointer">
+              <rect id="slotLRect" x="282" y="126" width="32" height="228" rx="5" fill="none" stroke="#b9c9db" stroke-width="2.5" stroke-dasharray="7 6"/>
+              <text id="slotLHint" x="298" y="250" text-anchor="middle" font-size="20" fill="#b9c9db">+</text>
+            </g>
+            <g id="slotR" class="slot" style="cursor:pointer">
+              <rect id="slotRRect" x="446" y="126" width="32" height="228" rx="5" fill="none" stroke="#b9c9db" stroke-width="2.5" stroke-dasharray="7 6"/>
+              <text id="slotRHint" x="462" y="250" text-anchor="middle" font-size="20" fill="#b9c9db">+</text>
+            </g>
+
+            <!-- 角色 & 材料标签 -->
+            <text id="roleL" x="274" y="114" text-anchor="end" font-size="13" font-weight="700" fill="#9fb0c4"></text>
+            <text id="roleR" x="476" y="114" text-anchor="start" font-size="13" font-weight="700" fill="#9fb0c4"></text>
+            <text id="matL" x="298" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="pointer-events:none"></text>
+            <text id="matR" x="462" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="pointer-events:none"></text>
+
+            <!-- 反应式面板 -->
+            <g id="rxnPanel">
+              <rect x="110" y="470" width="540" height="88" rx="12" fill="#F8FAF9" stroke="#E6ECE8" stroke-width="1"/>
+              <line x1="386" y1="486" x2="386" y2="520" stroke="#E6ECE8" stroke-width="1"/>
+              <text id="rxnLTag" x="132" y="494" font-size="10" fill="#8B95A3" letter-spacing="1.2"></text>
+              <text id="rxnL" x="132" y="514" font-size="11.5" fill="#141C2A"></text>
+              <text id="rxnRTag" x="402" y="494" font-size="10" fill="#8B95A3" letter-spacing="1.2"></text>
+              <text id="rxnR" x="402" y="514" font-size="11.5" fill="#141C2A"></text>
+              <text x="132" y="544" font-size="10" fill="#8B95A3" letter-spacing="1.2">总反应</text>
+              <text id="rxnT" x="196" y="544" font-size="11.5" font-weight="600" fill="#0F141C"></text>
+            </g>
+
+            <!-- 粒子与特效层 -->
+            <g id="ionRoster"></g>
+            <g id="ionRosterL"></g>
+            <g id="ionRosterR"></g>
+            <g id="flow"></g>
+            <g id="fx"></g>
+          </svg>
+          </div>
+
+          <div class="device-bar">
+            <div class="legend">
+              <span><i class="dot-e"></i>电子 e⁻</span>
+              <span><i class="dot-c"></i>阳离子</span>
+              <span><i class="dot-a"></i>阴离子</span>
+              <span><i class="dot-i"></i>电流 I</span>
+              <span id="bridgeHint" style="display:none"><i class="dot-k"></i>盐桥离子</span>
+            </div>
+            <div class="zoombar">
+              <button class="zbtn" id="zoomOut" title="缩小">−</button>
+              <span id="zoomVal">100%</span>
+              <button class="zbtn" id="zoomIn" title="放大">+</button>
+              <button class="zbtn wide" id="zoomFit" title="适应宽度">适应</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <h2>法拉第定律 · 定量 <span class="hint">Q = I·t ，m = M·I·t /(n·F)</span></h2>
+          <div class="faraday">
+            <label><span>电流 I</span><input type="range" id="curRange" min="0.1" max="2" step="0.05" value="0.50"><b id="curVal">0.50 A</b></label>
+            <label><span>时间 t</span><input type="range" id="timeRange" min="1" max="60" step="1" value="10"><b id="timeVal">10 min</b></label>
+            <div class="kv" id="faradayOut"></div>
+            <div class="outline" id="faradayHint"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px" id="nernstPanel">
+          <h2>能斯特方程 · 浓差 <span class="hint">E = E° − (2.303RT/nF)·lg Q　298 K</span></h2>
+          <div class="faraday">
+            <label><span>阳极离子</span><input type="range" id="cAnodeRange" min="-3" max="0" step="0.1" value="0"><b id="cAnodeVal">1.00</b></label>
+            <label><span>阴极离子</span><input type="range" id="cCathodeRange" min="-3" max="0" step="0.1" value="0"><b id="cCathodeVal">1.00</b></label>
+            <div class="kv" id="nernstOut"></div>
+            <div class="notation" id="cellNotation"></div>
+            <div class="outline" id="nernstHint"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：读数 -->
+      <div class="panel readout">
+        <h2>装置分析</h2>
+        <div class="verdict" id="verdict"></div>
+        <div class="ecards" id="ecards"></div>
+        <h2>电势与能量</h2>
+        <div class="kv" id="energy"></div>
+        <h2 style="margin-top:14px">溶液中的离子</h2>
+        <div class="ions" id="ions"></div>
+        <h2 style="margin-top:14px">关键结论</h2>
+        <div class="notes" id="notes"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 习题专区 ================= -->
+  <section class="tabpane" id="pane-drill">
+    <div class="drill-wrap">
+      <div class="panel drill-head">
+        <div class="seg" id="levelSeg">
+          <button data-level="basic" class="active">基础区 · 8 题</button>
+          <button data-level="adv">拔高区 · 12 题</button>
+        </div>
+        <div class="score" id="drillScore"></div>
+        <button class="ctrl" id="drillReset">↺ 重做</button>
+      </div>
+      <div class="errbook" id="errBook"></div>
+      <div class="drill-tip">
+        选一个选项即判分。做错的题会给出<b>错因标签</b>和<b>解析</b>，点「回实验台复现」可以直接把装置调成对应的样子。
+      </div>
+      <div id="qlist"></div>
+    </div>
+  </section>
+
+  <!-- ================= 知识要点 ================= -->
+  <section class="tabpane" id="pane-notes">
+    <div class="notes-wrap">
+      <div class="notes-head">
+        <h1>知识要点 · 一页总结</h1>
+        <p>把实验台里看到的现象，收敛成能直接带走的几条结论。</p>
+      </div>
+
+      <div class="notes-grid">
+        <div class="panel" style="grid-column:1 / -1">
+          <h2>零、一张图看懂它们的关系</h2>
+          <div class="map">
+            <div class="node"><b>标准电极电势</b><span>E°(正极) − E°(负极)</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><b>电动势</b><span>E°</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><b>吉布斯自由能</b><span>ΔG° = −nFE°</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><b>平衡常数</b><span>lnK = nFE°/RT</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><b>能斯特方程</b><span>E = E° − (0.0592/n)·lgQ</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>一、原电池与电解池对照</h2>
+          <table class="cmp">
+            <tr><th></th><th>原电池</th><th>电解池</th></tr>
+            <tr><td>能量转化</td><td>化学能 → 电能</td><td>电能 → 化学能</td></tr>
+            <tr><td>能否自发</td><td class="g">E &gt; 0，自发</td><td class="g">E &lt; 0，需外加电压</td></tr>
+            <tr><td>电极命名</td><td>按材料活泼性定</td><td>按电源接线定</td></tr>
+            <tr><td>氧化极</td><td>负极（活泼金属）</td><td>阳极（接正极）</td></tr>
+            <tr><td>还原极</td><td>正极</td><td>阴极（接负极）</td></tr>
+            <tr><td>电子路径</td><td>负极 → 正极（外电路）</td><td>电源负极 → 阴极；阳极 → 电源正极</td></tr>
+            <tr><td>离子迁移</td><td>阳离子 → 正极</td><td>阳离子 → 阴极</td></tr>
+            <tr><td>典型实例</td><td>Zn｜Cu 原电池、燃料电池</td><td>电解食盐水、电镀、电解精炼</td></tr>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>二、核心公式</h2>
+          <div class="fml">
+            <div><b>电动势</b><span>E° = E°(正极) − E°(负极)</span></div>
+            <div><b>吉布斯自由能</b><span>ΔG° = −nFE°　（ΔG° &lt; 0 自发）</span></div>
+            <div><b>平衡常数</b><span>ΔG° = −RT lnK　⇒　lnK = nFE°/RT</span></div>
+            <div><b>能斯特方程</b><span>E = E° − (2.303RT/nF)·lg Q　（298 K 约 0.0592/n）</span></div>
+            <div><b>法拉第定律</b><span>Q = It　m = MIt/(nF)　V = 22.4·It/(nF) L</span></div>
+            <div><b>分解电压</b><span>U分解 = E(阳极) − E(阴极)　（实际还要加超电势）</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>三、放电顺序（惰性电极）</h2>
+          <div class="fml">
+            <div><b>阳极 · 失电子</b><span>S²⁻ &gt; I⁻ &gt; Br⁻ &gt; Cl⁻ &gt; OH⁻ &gt; 含氧酸根</span></div>
+            <div><b>阴极 · 得电子</b><span>Ag⁺ &gt; Fe³⁺ &gt; Cu²⁺ &gt; H⁺ &gt; Pb²⁺ &gt; Fe²⁺ &gt; Zn²⁺ &gt; … &gt; Na⁺</span></div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--ink-2);line-height:1.8">
+            ① 阳极若是<b>活泼金属</b>，电极本身先溶解，轮不到溶液中的离子；<br>
+            ② 阴极上<b>氧化性强的离子先得电子</b>，与电极材料无关；<br>
+            ③ 含氧酸根（SO₄²⁻、NO₃⁻）在水溶液中通常不放电，由水放氧。
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>四、盐桥与常见误区</h2>
+          <div style="font-size:12.5px;color:var(--ink-2);line-height:1.85;margin-bottom:12px">
+            <b>盐桥（KNO₃）</b>：K⁺ 移向正极区、NO₃⁻ 移向负极区，中和两池积累的电荷，
+            使反应持续；同时减小液接电势。取走盐桥，回路断开，电流立即消失。
+          </div>
+          <div class="rule"><i>1</i><span><b>电子不进入溶液。</b>电子只走外电路，溶液中靠离子迁移导电。</span></div>
+          <div class="rule"><i>2</i><span><b>两套命名别混。</b>原电池讲"正负极（按活泼性）"，电解池讲"阴阳极（按接线）"。</span></div>
+          <div class="rule"><i>3</i><span><b>电解池的阳极不一定放氧气。</b>活性阳极会自己溶解，如铜阳极电解硫酸铜。</span></div>
+          <div class="rule"><i>4</i><span><b>标准电动势不等于实际电压。</b>还有超电势、液接电势、内阻，实际分解电压更高。</span></div>
+          <div class="rule"><i>5</i><span><b>电动势算的是"推动力"，不是速率。</b>E 大只说明自发趋势大，快慢要看动力学。</span></div>
+        </div>
+      </div>
+
+      <div class="tagline">
+        一句话总结：<b>电子走外电路、离子走溶液</b>；原电池靠 E 驱动，电解池靠外加电压倒着推——同一装置，两个方向。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 视频微课 ================= -->
+  <section class="tabpane" id="pane-video">
+    <div class="video-wrap">
+      <div class="panel video-main">
+        <div class="vhead">
+          <div>
+            <div class="vtitle" id="vTitle">—</div>
+            <div class="vsub" id="vSub">—</div>
+          </div>
+          <button class="ctrl" id="vDemoBtn">↗ 去实验台验证</button>
+        </div>
+        <canvas id="vcanvas" width="960" height="540"></canvas>
+        <div class="vbar">
+          <button class="ctrl on" id="vplay">⏸ 暂停</button>
+          <div class="vprogress" id="vprogress"><div class="vfill" id="vfill"></div></div>
+          <span class="vtime" id="vtime">00:00 / 00:00</span>
+        </div>
+        <div class="vcap" id="vcap">选择右侧的微课开始播放</div>
+        <div class="vquiz" id="vquiz"></div>
+      </div>
+
+      <aside class="panel video-side">
+        <h2>微课目录</h2>
+        <div id="vlist"></div>
+        <h2 style="margin-top:16px">本课分段</h2>
+        <div id="vchapters"></div>
+        <div class="vnote">画面由 Canvas 实时绘制，可暂停、拖动进度；每课末尾有一道检查题，答完可直接跳到实验台复现相同装置。</div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="modal" id="helpModal">
+    <div class="modal-card">
+      <h3>三步上手</h3>
+      <div class="help-step"><b>01</b><div><b>选材料</b>　左栏点一个电极材料，再点一下装置上的电极槽（或者直接把卡片拖过去）。</div></div>
+      <div class="help-step"><b>02</b><div><b>选装置</b>　顶部切换「原电池 / 电解池」；原电池还能切「单液 / 双液·盐桥」，同种电极配不同浓度会自动变成浓差电池。</div></div>
+      <div class="help-step"><b>03</b><div><b>读数据</b>　右栏看电极反应、电动势、ΔG；下方可以调电流/时间算法拉第定律，调浓度看能斯特方程。</div></div>
+      <div class="help-keys">
+        <span><kbd>1</kbd> 实验台</span><span><kbd>2</kbd> 习题</span><span><kbd>3</kbd> 微课</span>
+        <span><kbd>4</kbd> 知识要点</span><span><kbd>P</kbd> 投屏</span><span><kbd>Esc</kbd> 回首页</span>
+      </div>
+      <button class="btn btn-primary" id="helpClose">知道了</button>
+    </div>
+  </div>
+  <button id="toTop" class="toTop" title="回到顶部">↑</button>
+  <div class="foot">
+    <span>电化学双向实验室 · v7</span>
+    <span>小组 9 · 姚园丽 / 钟定洪 / 郭嘉旭</span>
+    <span>2026-11-27</span>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   1. 常量与数据
+   ===================================================================== */
+var FARADAY = 96485;
+var VM = 22.4;                    /* 标准状况气体摩尔体积 L/mol */
+
+var EL = {
+  Zn:{sym:'Zn', name:'锌', ion:'Zn²⁺', E:-0.76, n:2, M:65.38, active:true,  color:'#aeb7c0', grad:'gZn', ink:'#20262e'},
+  Fe:{sym:'Fe', name:'铁', ion:'Fe²⁺', E:-0.44, n:2, M:55.85, active:true,  color:'#a8a196', grad:'gFe', ink:'#20262e'},
+  Cu:{sym:'Cu', name:'铜', ion:'Cu²⁺', E: 0.34, n:2, M:63.55, active:true,  color:'#c4772f', grad:'gCu', ink:'#fffdf8'},
+  Ag:{sym:'Ag', name:'银', ion:'Ag⁺',  E: 0.80, n:1, M:107.87,active:true,  color:'#cdd4da', grad:'gAg', ink:'#20262e'},
+  Pt:{sym:'Pt', name:'铂', ion:'—',    E: null, n:0, M:195.08,active:false, color:'#e4e8ec', grad:'gPt', ink:'#4b5f7a'},
+  C :{sym:'C',  name:'石墨',ion:'—',   E: null, n:0, M:12.01, active:false, color:'#3c4249', grad:'gC', ink:'#f2f5f8'}
+};
+
+var SOL = {
+  CuSO4:{
+    name:'硫酸铜溶液', formula:'CuSO₄', color:'#5fb0e6', conduct:true,
+    cation:'Cu²⁺', anion:'SO₄²⁻',
+    reducible:{sym:'Cu²⁺', E:0.34, n:2, kind:'deposit', metal:'Cu',
+               eq:'Cu²⁺ + 2e⁻ → Cu', phen:'电极表面析出红色固体（Cu）'},
+    inertOx:{product:'O₂', E:1.23, n:4,
+             eq:'2H₂O − 4e⁻ → O₂↑ + 4H⁺', phen:'产生无色气泡（O₂），溶液酸性增强'},
+    neutral:false
+  },
+  AgNO3:{
+    name:'硝酸银溶液', formula:'AgNO₃', color:'#e4eff8', conduct:true,
+    cation:'Ag⁺', anion:'NO₃⁻',
+    reducible:{sym:'Ag⁺', E:0.80, n:1, kind:'deposit', metal:'Ag',
+               eq:'Ag⁺ + e⁻ → Ag', phen:'电极表面析出银白色固体（Ag）'},
+    inertOx:{product:'O₂', E:1.23, n:4,
+             eq:'2H₂O − 4e⁻ → O₂↑ + 4H⁺', phen:'产生无色气泡（O₂），溶液酸性增强'},
+    neutral:false
+  },
+  H2SO4:{
+    name:'稀硫酸', formula:'H₂SO₄', color:'#e4eff8', conduct:true,
+    cation:'H⁺', anion:'SO₄²⁻',
+    reducible:{sym:'H⁺', E:0.00, n:2, kind:'gas', product:'H₂',
+               eq:'2H⁺ + 2e⁻ → H₂↑', phen:'电极表面产生无色气泡（H₂）'},
+    inertOx:{product:'O₂', E:1.23, n:4,
+             eq:'2H₂O − 4e⁻ → O₂↑ + 4H⁺', phen:'产生无色气泡（O₂）'},
+    neutral:false
+  },
+  NaCl:{
+    name:'氯化钠溶液', formula:'NaCl', color:'#e4eff8', conduct:true,
+    cation:'Na⁺', anion:'Cl⁻',
+    reducible:{sym:'H₂O', E:-0.83, n:2, kind:'gas', product:'H₂',
+               eq:'2H₂O + 2e⁻ → H₂↑ + 2OH⁻', phen:'产生无色气泡（H₂），阴极区变碱'},
+    inertOx:{product:'Cl₂', E:1.36, n:2,
+             eq:'2Cl⁻ − 2e⁻ → Cl₂↑', phen:'产生黄绿色刺激性气体（Cl₂），能使湿润的淀粉碘化钾试纸变蓝'},
+    neutral:true,
+    o2red:{sym:'O₂', E:0.40, n:4, kind:'o2', product:'OH⁻',
+           eq:'O₂ + 2H₂O + 4e⁻ → 4OH⁻', phen:'正极区生成 OH⁻（吸氧腐蚀）'}
+  },
+  Na2SO4:{
+    name:'硫酸钠溶液', formula:'Na₂SO₄', color:'#e4eff8', conduct:true,
+    cation:'Na⁺', anion:'SO₄²⁻',
+    reducible:{sym:'H₂O', E:-0.83, n:2, kind:'gas', product:'H₂',
+               eq:'2H₂O + 2e⁻ → H₂↑ + 2OH⁻', phen:'产生无色气泡（H₂），阴极区变碱'},
+    inertOx:{product:'O₂', E:1.23, n:4,
+             eq:'2H₂O − 4e⁻ → O₂↑ + 4H⁺', phen:'产生无色气泡（O₂）'},
+    neutral:true,
+    o2red:{sym:'O₂', E:0.40, n:4, kind:'o2', product:'OH⁻',
+           eq:'O₂ + 2H₂O + 4e⁻ → 4OH⁻', phen:'正极区生成 OH⁻（吸氧腐蚀）'}
+  },
+  sucrose:{
+    name:'蔗糖溶液', formula:'C₁₂H₂₂O₁₁', color:'#f3ecd8', conduct:false,
+    cation:'—', anion:'—'
+  }
+};
+
+/* 双液电池：负极一侧的半电池溶液（按负极金属自动匹配） */
+var HALF = {
+  Zn:{name:'ZnSO₄ 溶液', cation:'Zn²⁺', anion:'SO₄²⁻', color:'#dceaf5'},
+  Fe:{name:'FeSO₄ 溶液', cation:'Fe²⁺', anion:'SO₄²⁻', color:'#e0e9f1'},
+  Cu:{name:'CuSO₄ 溶液', cation:'Cu²⁺', anion:'SO₄²⁻', color:'#5fb0e6'},
+  Ag:{name:'AgNO₃ 溶液', cation:'Ag⁺', anion:'NO₃⁻', color:'#e6eef6'}
+};
+
+/* =====================================================================
+   2. 工具
+   ===================================================================== */function gcd(a,b){ while(b){ var t=a%b; a=b; b=t; } return a; }
+function lcm(a,b){ return a/gcd(a,b)*b; }
+function fmt(x,d){ if(d===undefined) d=2; return (Math.abs(x)<1e-9?0:x).toFixed(d); }
+function coef(x){ return x===1 ? '' : String(x); }
+function fmtC(v){ return v >= 0.01 ? v.toFixed(2) : v.toExponential(0); }
+function $(id){ return document.getElementById(id); }
+
+/* =====================================================================
+   3. 状态
+   ===================================================================== */
+var st = {
+  mode:'galvanic', cell:'single', left:null, right:null, electrolyte:'CuSO4',
+  voltage:2.0, selected:null, selType:null,
+  I:0.50, minutes:10, logA:0, logC:0
+};
+var anim = {on:true, clock:0, last:0};
+var lastA = null;
+
+/* =====================================================================
+   4. 判定引擎
+   ===================================================================== */
+function analyze(s){
+  var L = s.left ? EL[s.left] : null;
+  var R = s.right ? EL[s.right] : null;
+  var sol = SOL[s.electrolyte];
+  var out = {status:'invalid', left:null, right:null, notes:[], ions:[], title:'待装置', summary:'',
+             flow:{electronFrom:'left', cationSide:'right', anionSide:'left'}};
+
+  if(!L || !R){
+    out.summary = '先从左侧电极库选择两种材料，装入装置左右两个电极槽。';
+    return out;
+  }
+  if(!sol.conduct){
+    out.summary = sol.name + '属于非电解质，溶液中没有自由移动的离子，不能导电，无法构成闭合回路。';
+    out.notes.push('能否导电，是判断"能否构成原电池 / 能否电解"的前提。');
+    return out;
+  }
+  if(s.mode === 'galvanic') return galvanic(L,R,sol,s,out);
+  return electrolytic(L,R,sol,s,out);
+}
+
+/* ---------- 原电池 ---------- */
+function galvanic(L,R,sol,s,out){
+  if(L.sym === R.sym){
+    if(s.cell === 'dual' && Math.abs(s.logA - s.logC) > 0.05){
+      return concentrationCell(L, s, out);
+    }
+    out.summary = '两极材料相同（都是 ' + L.sym + '），' +
+                  (s.cell === 'dual' ? '两侧离子浓度也相同，' : '') + '电势差为零，E = 0。';
+    out.notes.push('同种电极只有在两侧<b>浓度不同</b>时才构成<b>浓差电池</b>：切到「双液·盐桥」，再把两个浓度滑块拉开。');
+    return out;
+  }
+  var active = [];
+  if(L.active) active.push({el:L, side:'left'});
+  if(R.active) active.push({el:R, side:'right'});
+  if(active.length === 0){
+    out.summary = '两极都是惰性电极（Pt / 石墨），本身不能被氧化，无法发生自发的氧化还原反应。';
+    out.notes.push('惰性电极只起导电作用，通常用于电解池，不作原电池的负极。');
+    return out;
+  }
+  active.sort(function(a,b){ return a.el.E - b.el.E; });
+  var anode = active[0].el;
+  var leftIsAnode = active[0].side === 'left';
+
+  var cands = [sol.reducible];
+  if(sol.o2red) cands.push(sol.o2red);
+  var red = null;
+  for(var i=0;i<cands.length;i++){
+    if(cands[i].E > anode.E + 1e-9){ red = cands[i]; break; }
+  }
+  if(!red){
+    out.summary = '在' + sol.name + '中，没有氧化性足够强的物质，' + anode.sym + ' 不能被还原，反应无法自发进行。';
+    return out;
+  }
+  var Ecell = red.E - anode.E;
+  var n = lcm(anode.n, red.n);
+  var dG = -n * FARADAY * Ecell / 1000;
+  var other = leftIsAnode ? R : L;
+
+  out.status = 'ok';
+  out.title = '自发 · 原电池';
+  out.summary = 'E°(正极) − E°(负极) = ' + fmt(Ecell) + ' V > 0，反应自发，可以对外做功。';
+  out.left = {
+    mat: L,
+    role: leftIsAnode ? '负极 (−)' : '正极 (+)',
+    roleClass: leftIsAnode ? 'neg' : 'pos',
+    eq: leftIsAnode ? metalOxEq(L) : red.eq,
+    phen: leftIsAnode ? (L.sym + ' 逐渐溶解变细，' + L.ion + ' 浓度增大') : red.phen
+  };
+  out.right = {
+    mat: R,
+    role: leftIsAnode ? '正极 (+)' : '负极 (−)',
+    roleClass: leftIsAnode ? 'pos' : 'neg',
+    eq: leftIsAnode ? red.eq : metalOxEq(R),
+    phen: leftIsAnode ? red.phen : (R.sym + ' 逐渐溶解变细，' + R.ion + ' 浓度增大')
+  };
+  out.energy = {Epos:red.E, Eneg:anode.E, Ecell:Ecell, dG:dG, n:n, kind:'galvanic'};
+  out.reduction = red;
+  var anProd = anode.ion;
+  var catProd = red.product ? red.product + '↑' : (red.metal ? '析出 ' + red.metal : '');
+  out.micro = {redSym:red.sym, redKind:red.kind, redProd:(red.metal || red.product || ''),
+                redMetal:(red.metal ? EL[red.metal].color : '#B7C0C9'), redEq:red.eq,
+                oxSym:anode.sym, oxIon:anode.ion, oxKind:'metal', oxMetal:anode.color, oxEq:metalOxEq(anode)};
+  out.prodL = leftIsAnode ? anProd : catProd;
+  out.prodR = leftIsAnode ? catProd : anProd;
+  out.total = {eq: galvanicEq(anode, red), note:''};
+
+  /* 能斯特方程所需数据 */
+  if(red.kind === 'deposit'){
+    var Lc = lcm(anode.n, red.n);
+    out.cellInfo = {n:Lc, aCoef:Lc/anode.n, bCoef:Lc/red.n, E0:Ecell,
+                    anodeIon:anode.ion, cathodeIon:red.sym,
+                    anodeMat:anode.sym, cathodeMat:red.metal};
+  }else if(red.kind === 'gas'){
+    out.cellInfo = {n:anode.n, aCoef:1, bCoef:anode.n, E0:Ecell,
+                    anodeIon:anode.ion, cathodeIon:red.sym,
+                    anodeMat:anode.sym, cathodeMat:'Pt'};
+  }
+  out.flow = {electronFrom: leftIsAnode ? 'left' : 'right',
+              cationSide: leftIsAnode ? 'right' : 'left',
+              anionSide:  leftIsAnode ? 'left'  : 'right'};
+  out.ions = [
+    {sym:sol.cation, color:'#2f7fd0', dir:out.flow.cationSide, text:'阳离子迁向正极'},
+    {sym:sol.anion,  color:'#c97b12', dir:out.flow.anionSide,  text:'阴离子迁向负极'}
+  ];
+  out.notes.push('电子由<b>负极</b>经导线流向<b>正极</b>，电子不进入溶液；溶液靠离子定向移动导电。');
+  out.notes.push('电流方向与电子流向<b>相反</b>：由正极经外电路流向负极。');
+  out.notes.push('原电池的正负极由电极材料的<b>活泼性</b>决定：较活泼的金属失电子，作负极。');
+
+  if(s.cell === 'dual'){
+    var half = HALF[anode.sym] || {name:anode.ion + ' 溶液', cation:anode.ion, anion:'SO₄²⁻', color:'#eef4fa'};
+    out.dual = {left:half, right:sol};
+    out.ions = [
+      {sym:half.anion, color:'#c97b12', dir:out.flow.anionSide, text:'左池阴离子迁向负极'},
+      {sym:sol.cation, color:'#2f7fd0', dir:out.flow.cationSide, text:'右池阳离子迁向正极'},
+      {sym:'K⁺', color:'#8a7bd8', dir:out.flow.cationSide, text:'盐桥 K⁺ 移向正极区'},
+      {sym:'NO₃⁻', color:'#4b9bbf', dir:out.flow.anionSide, text:'盐桥 NO₃⁻ 移向负极区'}
+    ];
+    out.notes.unshift('双液电池用<b>盐桥</b>把两个半电池连起来：负极在 ' + half.name +
+                      '中溶解，正极在 ' + sol.name + '中被还原，两池溶液不直接混合。');
+    out.notes.push('盐桥的作用是<b>中和电荷</b>：K⁺ 移向正极区、NO₃⁻ 移向负极区，避免两边电荷积累使反应停止。');
+    out.notes.push('把盐桥取走 → 回路断开 → 电流立即消失。这就是"闭合回路"的证据。');
+  }
+  return out;
+}
+
+function metalOxEq(el){
+  return el.sym + ' − ' + (el.n===1?'e⁻':el.n + 'e⁻') + ' → ' + el.ion;
+}
+
+/* 浓差电池：同种电极、两侧浓度不同 */
+function concentrationCell(el, s, out){
+  var cA = Math.pow(10, s.logA), cC = Math.pow(10, s.logC);
+  var high = Math.max(cA, cC), low = Math.min(cA, cC);
+  var n = el.n;
+  var E = (0.05916 / n) * Math.log10(high / low);
+  var leftIsAnode = cA <= cC;          /* 稀的一侧氧化，浓的一侧还原 */
+  var dG = -n * FARADAY * E / 1000;
+
+  out.status = 'ok';
+  out.title = '浓差电池';
+  out.summary = '两极材料相同，但两侧 ' + el.ion + ' 浓度不同：E = (0.0592/n)·lg(c浓/c稀) = ' +
+                fmt(E, 3) + ' V，靠浓度差对外做功。';
+  out.left = {
+    mat: el,
+    role: leftIsAnode ? '负极 (−)' : '正极 (+)',
+    roleClass: leftIsAnode ? 'neg' : 'pos',
+    eq: leftIsAnode ? metalOxEq(el) : (el.ion + ' + ' + (n === 1 ? 'e⁻' : n + 'e⁻') + ' → ' + el.sym),
+    phen: leftIsAnode ? '电极溶解变细，' + el.ion + ' 浓度升高' : '溶液中 ' + el.ion + ' 在电极上析出'
+  };
+  out.right = {
+    mat: el,
+    role: leftIsAnode ? '正极 (+)' : '负极 (−)',
+    roleClass: leftIsAnode ? 'pos' : 'neg',
+    eq: leftIsAnode ? (el.ion + ' + ' + (n === 1 ? 'e⁻' : n + 'e⁻') + ' → ' + el.sym) : metalOxEq(el),
+    phen: leftIsAnode ? '溶液中 ' + el.ion + ' 在电极上析出' : '电极溶解变细，' + el.ion + ' 浓度升高'
+  };
+  out.energy = {Epos:E, Eneg:0, Ecell:E, dG:dG, n:n, kind:'galvanic'};
+  out.reduction = {kind:'deposit', metal:el.sym, n:n, E:el.E, sym:el.ion};
+  out.flow = {electronFrom: leftIsAnode ? 'left' : 'right',
+              cationSide: leftIsAnode ? 'right' : 'left',
+              anionSide:  leftIsAnode ? 'left'  : 'right'};
+  out.ions = [
+    {sym:el.ion, color:'#2f7fd0', dir:out.flow.cationSide, text:'阳离子迁向浓的一侧'},
+    {sym:'SO₄²⁻', color:'#c97b12', dir:out.flow.anionSide, text:'阴离子迁向稀的一侧'}
+  ];
+  out.prodL = leftIsAnode ? el.ion : '析出 ' + el.sym;
+  out.prodR = leftIsAnode ? '析出 ' + el.sym : el.ion;
+  out.total = {eq: el.ion + '(c浓) → ' + el.ion + '(c稀)',
+               note:'净结果是离子从浓的一侧转移到稀的一侧'};
+  out.micro = {redSym:el.ion, redKind:'deposit', redProd:el.sym, redMetal:el.color,
+               redEq:(el.ion + ' + ' + (n===1?'e⁻':n + 'e⁻') + ' → ' + el.sym),
+               oxSym:el.sym, oxIon:el.ion, oxKind:'metal', oxMetal:el.color,
+               oxEq:(el.sym + ' − ' + (n===1?'e⁻':n + 'e⁻') + ' → ' + el.ion)};
+  out.cellInfo = {n:n, aCoef:1, bCoef:1, E0:0,
+                  anodeIon:el.ion, cathodeIon:el.ion,
+                  anodeMat:el.sym, cathodeMat:el.sym};
+  out.notes.push('浓差电池的标准电动势 E° = 0，电动势完全来自两侧<b>浓度不同</b>——这是能斯特方程最直观的证据。');
+  out.notes.push('稀的一侧失电子（氧化），浓的一侧得电子（还原）；转移的净结果是溶质从浓侧流向稀侧，直到两侧浓度相等、E = 0。');
+  return out;
+}
+
+/* 原电池总反应 */
+function galvanicEq(anode, red){
+  if(red.kind === 'deposit'){
+    var L = lcm(anode.n, red.n), a = L/anode.n, b = L/red.n;
+    return coef(a) + anode.sym + ' + ' + coef(b) + red.sym + ' → ' +
+           coef(a) + anode.ion + ' + ' + coef(b) + red.metal;
+  }
+  if(red.kind === 'gas'){
+    var n = anode.n;
+    if(n % 2 === 0){
+      return anode.sym + ' + ' + n + 'H⁺ → ' + anode.ion + ' + ' + (n/2) + 'H₂↑';
+    }
+    return '2' + anode.sym + ' + 2H⁺ → 2' + anode.ion + ' + H₂↑';
+  }
+  if(red.kind === 'o2'){
+    return '2' + anode.sym + ' + O₂ + 2H₂O → 2' + anode.sym + '(OH)' + (anode.n > 1 ? anode.n : '');
+  }
+  return '—';
+}
+
+/* ---------- 电解池（左槽接负极=阴极，右槽接正极=阳极） ---------- */
+function electrolytic(L,R,sol,s,out){
+  var cathode = L, anode = R;
+  var ox;
+  if(anode.active){
+    ox = {sym:anode.sym, E:anode.E, n:anode.n, kind:'metal', metal:anode.sym, ion:anode.ion,
+          eq:metalOxEq(anode), phen:'阳极材料本身被氧化溶解，电极变细、质量减小'};
+  }else{
+    ox = sol.inertOx;
+  }
+  var red = sol.reducible;
+  var Vmin = Math.max(0, ox.E - red.E);
+  var running = s.voltage >= Vmin - 1e-9;
+  var n = lcm(ox.n || 4, red.n);
+  var dG = -n * FARADAY * (red.E - ox.E) / 1000;
+
+  out.left = {mat:cathode, role:'阴极 (−)', roleClass:'neg', eq:red.eq, phen:red.phen};
+  out.right = {mat:anode, role:'阳极 (+)', roleClass:'pos', eq:ox.eq, phen:ox.phen};
+  out.energy = {Epos:ox.E, Eneg:red.E, Ecell:red.E - ox.E, dG:dG, n:n, Vmin:Vmin, kind:'electrolytic'};
+  out.reduction = red;
+  out.micro = {redSym:red.sym, redKind:red.kind, redProd:(red.metal || red.product || ''),
+                redMetal:(red.metal ? EL[red.metal].color : '#B7C0C9'), redEq:red.eq,
+                oxSym:(ox.metal || ox.sym), oxIon:(ox.metal ? ox.ion : ox.sym), oxKind:(ox.metal ? 'metal' : 'ion'),
+                oxMetal:(ox.metal ? EL[ox.metal].color : '#3C4249'), oxEq:ox.eq};
+  out.prodL = red.product ? red.product + '↑' : (red.metal ? '析出 ' + red.metal : '');
+  out.prodR = ox.product ? ox.product + '↑' : (ox.ion || '');
+  out.flow = {electronFrom:'right', cationSide:'left', anionSide:'right'};
+  out.ions = [
+    {sym:sol.cation, color:'#2f7fd0', dir:'left',  text:'阳离子迁向阴极'},
+    {sym:sol.anion,  color:'#c97b12', dir:'right', text:'阴离子迁向阳极'}
+  ];
+  out.total = electrolysisEq(ox, red, sol, cathode);
+
+  if(!running){
+    out.status = 'underpowered';
+    out.title = '电压不足';
+    out.summary = '该组合理论分解电压约 ' + fmt(Vmin) + ' V，当前只有 ' + fmt(s.voltage,1) +
+                  ' V，电子无法被"推"过反应势垒，几乎没有电流。';
+    out.notes.push('把电压调到 ' + fmt(Vmin) + ' V 以上再观察。');
+    out.notes.push('理论分解电压 = E(阳极) − E(阴极)，是电解能否发生的"门槛"。');
+    return out;
+  }
+
+  out.status = 'ok';
+  out.title = '驱动 · 电解池';
+  out.summary = '外加电压 ' + fmt(s.voltage,1) + ' V ≥ 理论分解电压 ' +
+                (Vmin < 0.005 ? '≈ 0' : fmt(Vmin)) + ' V，非自发反应被强行驱动。';
+  out.notes.push('电解池的<b>阴阳极由电源接线决定</b>：接负极的一极是阴极，接正极的一极是阳极，与材料活泼性无关。');
+  out.notes.push('电子由电源负极流向<b>阴极</b>，由<b>阳极</b>流回电源正极；溶液中阳离子移向阴极、阴离子移向阳极。');
+  if(ox.kind === 'metal' && red.kind === 'deposit' && ox.metal === red.metal && cathode.sym === red.metal){
+    out.notes.push('阳极溶解的金属离子又在阴极被还原沉积——这正是<b>电镀</b>与<b>电解精炼</b>的原理，溶液浓度基本不变。');
+  }
+  if(red.kind === 'gas' && red.product === 'H₂' && sol.neutral){
+    out.notes.push('阴极区生成 OH⁻，碱性增强；滴入酚酞，阴极附近会变红。');
+  }
+  if(ox.product === 'Cl₂'){
+    out.notes.push('更严谨地说：按标准电极电势，O₂/H₂O（+1.23 V）低于 Cl₂/Cl⁻（+1.36 V），本应优先析氧；但 O₂ 在石墨上析出<b>超电势</b>很大，饱和食盐水中 Cl⁻ 浓度又高，实际阳极主要得到 Cl₂。课件按教材口径处理。');
+  }
+  return out;
+}
+
+function electrolysisEq(ox, red, sol, cathode){
+  if(ox.kind === 'metal'){
+    if(red.kind === 'deposit' && red.metal === ox.metal){
+      return cathode.sym === red.metal
+        ? {eq:ox.metal + '（阳极） → ' + ox.metal + '（阴极）', note:'电镀：溶液浓度基本不变'}
+        : {eq:ox.metal + '（阳极溶解） → ' + red.metal + '（阴极析出）', note:'阳极溶解、阴极析出'};
+    }
+    if(red.kind === 'deposit'){
+      var L1 = lcm(ox.n, red.n), a1 = L1/ox.n, b1 = L1/red.n;
+      return {eq:coef(a1) + ox.metal + ' + ' + coef(b1) + red.sym + ' → ' +
+                 coef(a1) + ox.ion + ' + ' + coef(b1) + red.metal, note:'阳极溶解、阴极析出'};
+    }
+    if(red.kind === 'gas'){
+      return {eq:'2' + ox.metal + ' + 2×' + ox.n + 'H₂O → 2' + ox.metal + '(OH)' +
+                 (ox.n>1?ox.n:'') + '↓ + ' + ox.n + 'H₂↑',
+              note:'阳极溶解，阴极放氢，阴极区呈碱性'};
+    }
+    if(red.kind === 'o2'){ return {eq:ox.metal + '（阳极溶解）', note:'同时发生吸氧还原'}; }
+  }
+  if(ox.product === 'O₂'){
+    if(red.kind === 'deposit'){
+      var k = 4/red.n;
+      return {eq:coef(k) + red.sym + ' + 2H₂O → ' + coef(k) + red.metal + ' + O₂↑ + 4H⁺',
+              note:'溶液 pH 减小（酸性增强）'};
+    }
+    return {eq:'2H₂O → 2H₂↑ + O₂↑', note:'实质是电解水'};
+  }
+  if(ox.product === 'Cl₂'){
+    if(red.kind === 'deposit'){
+      var k2 = 2/red.n;
+      return {eq:coef(k2) + red.sym + ' + 2Cl⁻ → ' + coef(k2) + red.metal + ' + Cl₂↑', note:''};
+    }
+    return {eq:'2Cl⁻ + 2H₂O → Cl₂↑ + H₂↑ + 2OH⁻', note:'阴极区变碱，pH 增大'};
+  }
+  return {eq:'—', note:''};
+}
+
+/* =====================================================================
+   5. 渲染
+   ===================================================================== */
+function renderChips(){
+  var html = '';
+  ['Zn','Fe','Cu','Ag','Pt','C'].forEach(function(k){
+    var e = EL[k];
+    html += '<div class="chip' + (st.selected===k && st.selType==='el' ? ' sel':'') +
+            '" data-type="el" data-key="' + k + '" draggable="true">' +
+              '<span class="swatch" style="background:' + e.color + '"></span>' +
+              '<span class="meta"><b>' + e.name + ' ' + e.sym + '</b>' +
+              '<span>' + (e.active ? 'E° = ' + fmt(e.E) + ' V · 活性电极' : '惰性电极') + '</span></span>' +
+            '</div>';
+  });
+  $('elChips').innerHTML = html;
+
+  var h2 = '';
+  ['CuSO4','AgNO3','H2SO4','NaCl','Na2SO4','sucrose'].forEach(function(k){
+    var s = SOL[k];
+    h2 += '<div class="chip' + (st.electrolyte===k ? ' sel':'') +
+          '" data-type="sol" data-key="' + k + '" draggable="false">' +
+            '<span class="swatch" style="background:' + s.color + '"></span>' +
+            '<span class="meta"><b>' + s.name + '</b><span>' + s.formula +
+            (s.conduct ? '' : ' · 不导电') + '</span></span>' +
+          '</div>';
+  });
+  $('solChips').innerHTML = h2;
+}
+
+function renderDevice(){
+  var sol = SOL[st.electrolyte];
+  var gal = (st.mode === 'galvanic');
+  var dual = gal && st.cell === 'dual';
+
+  fillSlot('L', st.left ? EL[st.left] : null);
+  fillSlot('R', st.right ? EL[st.right] : null);
+
+  var a = analyze(st);
+  lastA = a;
+
+  $('devSingle').style.display = dual ? 'none' : '';
+  $('devDual').style.display = dual ? '' : 'none';
+  $('bridgeHint').style.display = dual ? '' : 'none';
+
+  if(dual){
+    var anodeMat = null;
+    if(a.left && a.right){
+      anodeMat = (a.left.role.indexOf('负') >= 0) ? a.left.mat :
+                 (a.right.role.indexOf('负') >= 0 ? a.right.mat : null);
+    }
+    if(!anodeMat) anodeMat = st.left ? EL[st.left] : EL.Zn;
+    var h = HALF[anodeMat.sym] || {name:anodeMat.ion + ' 溶液', color:'#eef4fa'};
+    $('liquidL').setAttribute('fill', h.color);
+    $('liquidR').setAttribute('fill', sol.color);
+    $('liquidL').setAttribute('opacity', (0.45 + 0.5 * Math.min(1, (st.logA + 3) / 3)).toFixed(2));
+    $('liquidR').setAttribute('opacity', (0.45 + 0.5 * Math.min(1, (st.logC + 3) / 3)).toFixed(2));
+    $('solLLabel').textContent = h.name + '  ' + fmtC(Math.pow(10, st.logA)) + ' mol/L';
+    $('solRLabel').textContent = sol.name + '  ' + fmtC(Math.pow(10, st.logC)) + ' mol/L';
+  }else{
+    $('liquid').setAttribute('d', 'M203,206 L557,206 L557,390 Q557,406 541,406 L219,406 Q203,406 203,390 Z');
+    $('liquid').setAttribute('fill', sol.color);
+    $('solLabel').textContent = sol.name;
+    $('solTag').textContent = sol.conduct ? '' : '非电解质 · 不导电';
+  }
+
+  $('meterG').style.display = gal ? '' : 'none';
+  $('meterSmall').style.display = gal ? 'none' : '';
+  $('sourceG').style.display = gal ? 'none' : '';
+  $('voltTxt').textContent = fmt(st.voltage,1) + 'V';
+  $('voltBar').classList.toggle('show', !gal);
+  $('voltRange').value = st.voltage;
+  $('voltVal').textContent = fmt(st.voltage,1) + ' V';
+
+  var isConc = a.title === '浓差电池';
+  $('sysTitle').textContent = gal ? (isConc ? '浓差电池 · 盐桥' : (dual ? '双液原电池 · 盐桥' : '单液原电池')) : '电解池';
+  $('sysSub').textContent = gal
+    ? ((st.left ? EL[st.left].name : '—') + ' ｜ ' + (st.right ? EL[st.right].name : '—') + ' ｜ ' + sol.name)
+    : (st.right ? (EL[st.right].active ? EL[st.right].name + '作阳极（活性）' : '惰性阳极') : '') + ' ｜ ' + sol.name;
+  $('prodL').textContent = a.prodL || '';
+  $('prodR').textContent = a.prodR || '';
+  $('prodL').setAttribute('fill', /H₂/.test(a.prodL || '') ? '#1B4D8F' : '#8a5a1e');
+  $('prodR').setAttribute('fill', /Cl₂/.test(a.prodR || '') ? '#6f8418' : '#4a7396');
+
+  $('rxnLTag').textContent = a.left ? a.left.role.replace(/\s*\(.*\)/, '') : '';
+  $('rxnRTag').textContent = a.right ? a.right.role.replace(/\s*\(.*\)/, '') : '';
+  $('rxnL').textContent = a.left ? a.left.eq : '';
+  $('rxnR').textContent = a.right ? a.right.eq : '';
+  $('rxnT').textContent = (a.total && a.total.eq) ? a.total.eq : '';
+
+  renderIonRoster();
+
+  setRole('L', a.left);
+  setRole('R', a.right);
+
+  $('wireLabel').textContent = gal ? '外电路 · 电子由负极流向正极' : '外电路 · 电源驱动';
+  $('modeHint').textContent = gal
+    ? (dual ? '盐桥连通两池，离子经盐桥迁移' : '正负极由材料活泼性决定')
+    : '左槽接电源负极 = 阴极';
+
+  /* 指针角度：电流越大偏转越大 */
+  var cur = (a.status === 'ok') ? 1 : 0;
+  var ang = -52 + cur * 62;
+  var rad = ang * Math.PI/180;
+  $('needle').setAttribute('x2', 380 + Math.sin(rad)*26);
+  $('needle').setAttribute('y2', 72 - Math.cos(rad)*26);
+  $('needle2').setAttribute('x2', 298 + Math.sin(rad)*11);
+  $('needle2').setAttribute('y2', 104 - Math.cos(rad)*11);
+
+  /* 电流方向箭头 */
+  $('iText').textContent = gal ? '电流 I' : '电流 I';
+  if(gal){
+    var l2r = (a.flow.electronFrom === 'left');
+    $('iLine').setAttribute('x1', l2r ? 408 : 352);
+    $('iLine').setAttribute('x2', l2r ? 352 : 408);
+    $('iLine').setAttribute('marker-end', 'url(#ah)');
+    $('iLine').removeAttribute('marker-start');
+  }else{
+    /* 电解池：外电路电流由电源正极经阳极流回，几何上自左向右 */
+    $('iLine').setAttribute('x1', 352);
+    $('iLine').setAttribute('x2', 408);
+    $('iLine').setAttribute('marker-end', 'url(#ah)');
+  }
+  $('iArrow').style.display = (a.status === 'ok') ? '' : 'none';
+}
+
+/* 溶液中的游离离子标注 */
+function ionList(sol){
+  var list = [];
+  if(sol.cation && sol.cation !== '—') list.push({t:sol.cation, c:'#2f7fd0'});
+  if(sol.anion && sol.anion !== '—') list.push({t:sol.anion, c:'#c97b12'});
+  if(st.mode === 'electrolytic' || sol.neutral){
+    [{t:'H⁺', c:'#6b7f99'}, {t:'OH⁻', c:'#9b6ba8'}].forEach(function(x){
+      var dup = false;
+      list.forEach(function(y){ if(y.t === x.t) dup = true; });
+      if(!dup) list.push(x);
+    });
+  }
+  return list;
+}
+
+var SVGNS = 'http://www.w3.org/2000/svg';
+
+function buildRoster(g, cx, y, items, spacing){
+  g.innerHTML = '';
+  var n = items.length;
+  if(!n) return;
+  var widths = items.map(function(it){ return 8 + it.t.length * 7 + 14; });
+  var total = 0;
+  widths.forEach(function(w){ total += w; });
+  var x = cx - total / 2;
+  items.forEach(function(it, i){
+    var c = document.createElementNS(SVGNS, 'circle');
+    c.setAttribute('cx', x + 4);
+    c.setAttribute('cy', y - 3.5);
+    c.setAttribute('r', 3.6);
+    c.setAttribute('fill', it.c);
+    g.appendChild(c);
+    var t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('x', x + 11);
+    t.setAttribute('y', y);
+    t.setAttribute('font-size', '10.5');
+    t.setAttribute('fill', '#3d4b5c');
+    t.setAttribute('text-anchor', 'start');
+    t.textContent = it.t;
+    g.appendChild(t);
+    x += widths[i];
+  });
+}
+
+function renderIonRoster(){
+  var sol = SOL[st.electrolyte];
+  var dual = (st.mode === 'galvanic' && st.cell === 'dual');
+  var g1 = $('ionRoster'), gl = $('ionRosterL'), gr = $('ionRosterR');
+  g1.innerHTML = ''; gl.innerHTML = ''; gr.innerHTML = '';
+  g1.style.display = 'none'; gl.style.display = 'none'; gr.style.display = 'none';
+  if(!sol.conduct) return;
+
+  if(dual){
+    var a = lastA, anodeMat = null;
+    if(a && a.left && a.right){
+      anodeMat = (a.left.role.indexOf('负') >= 0) ? a.left.mat
+               : ((a.right.role.indexOf('负') >= 0) ? a.right.mat : null);
+    }
+    if(!anodeMat) anodeMat = st.left ? EL[st.left] : EL.Zn;
+    var h = HALF[anodeMat.sym];
+    var lItems = h ? [{t:h.cation, c:'#2f7fd0'}, {t:h.anion, c:'#c97b12'}] : [];
+    var rItems = ionList(sol).slice(0, 2);
+    gl.style.display = ''; gr.style.display = '';
+    buildRoster(gl, 298, 384, lItems, 56);
+    buildRoster(gr, 462, 384, rItems, 56);
+  }else{
+    g1.style.display = '';
+    buildRoster(g1, 380, 392, ionList(sol), 88);
+  }
+}
+
+function setRole(side, info){  var t = $('role' + side);
+  if(!info){ t.textContent = ''; return; }
+  t.textContent = info.role;
+  t.setAttribute('fill', info.roleClass === 'neg' ? '#1d6fd0' : '#d94a3d');
+}
+
+function fillSlot(side, el){
+  var rect = $('slot' + side + 'Rect');
+  var hint = $('slot' + side + 'Hint');
+  var label = $('mat' + side);
+  var baseX = side === 'L' ? 282 : 446;
+  rect.setAttribute('x', baseX);
+  rect.setAttribute('y', 126);
+  rect.setAttribute('width', 32);
+  rect.setAttribute('height', 228);
+  if(!el){
+    rect.setAttribute('fill','none');
+    rect.setAttribute('stroke','#b9c9db');
+    rect.setAttribute('stroke-dasharray','7 6');
+    hint.style.display = '';
+    label.textContent = '';
+    return;
+  }
+  hint.style.display = 'none';
+  rect.setAttribute('fill', el.grad ? 'url(#' + el.grad + ')' : el.color);
+  rect.setAttribute('stroke', shade(el.color));
+  rect.setAttribute('stroke-dasharray','none');
+  rect.setAttribute('stroke-width','1.2');
+  label.textContent = el.sym;
+  label.setAttribute('fill', el.ink);
+}
+
+function shade(hex){
+  var c = hex.replace('#','');
+  if(c.length===3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+  var r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
+  r = Math.round(r*0.72); g = Math.round(g*0.72); b = Math.round(b*0.72);
+  return '#' + [r,g,b].map(function(v){ return ('0'+Math.max(0,v).toString(16)).slice(-2); }).join('');
+}
+
+function renderReadout(){
+  var a = lastA;
+
+  var v = $('verdict');
+  v.className = 'verdict' + (a.status==='invalid' ? ' bad' : (a.status==='underpowered' ? ' warn' : ''));
+  v.innerHTML = '<span class="tag">' + (a.title || '待装置') + '</span>' +
+                '<div class="sum">' + a.summary + '</div>';
+
+  $('ecards').innerHTML = (a.left && a.right) ? (cardHtml(a.left) + cardHtml(a.right)) : '';
+
+  var eBox = $('energy'), rows = '';
+  if(a.energy){
+    var e = a.energy;
+    if(e.kind === 'galvanic'){
+      rows += kv('E°(正极)', fmt(e.Epos) + ' V');
+      rows += kv('E°(负极)', fmt(e.Eneg) + ' V');
+      rows += kv('电动势 E', fmt(e.Ecell) + ' V');
+      rows += kv('ΔG°', fmt(e.dG,1) + ' kJ/mol');
+    }else{
+      rows += kv('E(阳极)', fmt(e.Epos) + ' V');
+      rows += kv('E(阴极)', fmt(e.Eneg) + ' V');
+      rows += kv('理论分解电压', Math.abs(e.Vmin) < 0.005 ? '≈ 0 V' : fmt(e.Vmin) + ' V');
+      rows += kv('ΔG', Math.abs(e.dG) < 0.05 ? '≈ 0' : '+' + fmt(Math.abs(e.dG),1) + ' kJ/mol');
+    }
+  }
+  eBox.innerHTML = rows;
+
+  var iBox = $('ions');
+  if(a.ions.length){
+    iBox.innerHTML = a.ions.map(function(it){
+      return '<div class="row"><span class="dot" style="background:' + it.color + '"></span>' +
+             '<b style="font-weight:600">' + it.sym + '</b>' +
+             '<span style="color:#8496ad;font-size:11.5px">' + it.text + '</span>' +
+             '<span class="arrow" style="color:' + it.color + '">' + (it.dir==='right'?'→':'←') + '</span></div>';
+    }).join('');
+  }else{
+    iBox.innerHTML = '<div style="font-size:12px;color:#9aabbd">装配完成后显示</div>';
+  }
+
+  var list = a.notes.slice();
+  if(a.total && a.total.eq){
+    list.unshift('总反应：<b>' + a.total.eq + '</b>' + (a.total.note ? '（' + a.total.note + '）' : ''));
+  }
+  $('notes').innerHTML = list.length
+    ? '<ul>' + list.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>'
+    : '<div style="font-size:12px;color:#9aabbd">装配完成后显示</div>';
+}
+
+function kv(k, v){ return '<div><b>' + k + '</b><span>' + v + '</span></div>'; }
+
+function cardHtml(c){
+  return '<div class="ecard ' + c.roleClass + '">' +
+           '<div class="role">' + c.role + '</div>' +
+           '<div class="mat">' + c.mat.name + '（' + c.mat.sym + '）</div>' +
+           '<div class="eq">' + c.eq + '</div>' +
+           '<div class="ph">' + c.phen + '</div>' +
+         '</div>';
+}
+
+/* ---------- 法拉第定量 ---------- */
+function renderNernst(){
+  var a = lastA;
+  var ci = (a && a.cellInfo) ? a.cellInfo : null;
+  var cAv = Math.pow(10, st.logA), cCv = Math.pow(10, st.logC);
+  $('cAnodeVal').textContent = cAv >= 0.01 ? cAv.toFixed(2) : cAv.toExponential(0);
+  $('cCathodeVal').textContent = cCv >= 0.01 ? cCv.toFixed(2) : cCv.toExponential(0);
+  var out = $('nernstOut'), note = $('nernstHint'), nt = $('cellNotation');
+  if(!ci){
+    out.innerHTML = kv('E°','—') + kv('E','—');
+    nt.textContent = '—';
+    note.textContent = '仅在原电池模式下计算能斯特方程。';
+    return;
+  }
+  var cA = Math.pow(10, st.logA), cC = Math.pow(10, st.logC);
+  var Q = Math.pow(cA, ci.aCoef) / Math.pow(cC, ci.bCoef);
+  var E = ci.E0 - (0.05916 / ci.n) * Math.log10(Q);
+  var dG = -ci.n * FARADAY * E / 1000;
+  var lgK = ci.n * ci.E0 / 0.05916;
+  out.innerHTML = kv('E°', fmt(ci.E0) + ' V') + kv('反应商 Q', fmt(Q, 3)) +
+                  kv('E（能斯特）', fmt(E, 3) + ' V') + kv('ΔG', fmt(dG, 1) + ' kJ/mol') +
+                  kv('lg K', fmt(lgK, 2)) + kv('ΔE = E − E°', (E - ci.E0 >= 0 ? '+' : '') + fmt(E - ci.E0, 3) + ' V');
+  nt.textContent = ci.anodeMat + '(s) | ' + ci.anodeIon + '(aq) ‖ ' +
+    (/H/.test(ci.cathodeIon) && ci.cathodeMat === 'Pt'
+      ? ci.cathodeIon + '(aq) | H₂(g) | Pt(s)'
+      : ci.cathodeIon + '(aq) | ' + ci.cathodeMat + '(s)');
+  note.textContent = 'Q = c(阳极离子)^' + ci.aCoef + ' / c(阴极离子)^' + ci.bCoef +
+                     '；滑块按 lg c 调节。同种电极 + 两侧浓度不同 = 浓差电池。';
+}
+
+function renderFaraday(){
+  var a = lastA;
+  $('curVal').textContent = fmt(st.I,2) + ' A';
+  $('timeVal').textContent = st.minutes + ' min';
+
+  var red = (a && a.left && a.right && a.reduction) ? a.reduction : null;
+  var out = $('faradayOut'), hint = $('faradayHint');
+  if(!red){
+    out.innerHTML = kv('电量 Q', '—') + kv('电子 n(e⁻)', '—');
+    hint.textContent = '装配出可工作的装置后显示计算结果。';
+    return;
+  }
+  var Q = st.I * st.minutes * 60;
+  var ne = Q / FARADAY;
+  var txt = '', label = '';
+  if(red.kind === 'deposit'){
+    var mEl = EL[red.metal];
+    var m = ne / red.n * mEl.M;
+    txt = fmt(m, 3) + ' g';
+    label = red.metal + ' 析出质量';
+    hint.textContent = '每秒通过 ' + fmt(st.I,2) + ' C 电荷；每析出 1 mol ' + red.metal + ' 需 ' + red.n + ' mol 电子。';
+  }else if(red.kind === 'gas'){
+    var vol = ne / red.n * VM;
+    txt = fmt(vol*1000, 0) + ' mL';
+    label = red.product + ' 体积（标准状况）';
+    hint.textContent = '每生成 1 mol ' + red.product + ' 需 ' + red.n + ' mol 电子；标准状况下 1 mol 气体约 22.4 L。';
+  }else if(red.kind === 'o2'){
+    txt = fmt(ne, 3) + ' mol';
+    label = 'OH⁻ 生成量';
+    hint.textContent = '吸氧腐蚀：每消耗 1 mol O₂ 转移 4 mol 电子。';
+  }else{
+    txt = '—'; label = '产物';
+    hint.textContent = '';
+  }
+  out.innerHTML = kv('电量 Q', fmt(Q,1) + ' C') + kv('电子 n(e⁻)', fmt(ne,4) + ' mol') +
+                   kv(label, txt) + kv('电子数', (ne*6.02e23).toExponential(2) + ' 个');
+}
+
+/* =====================================================================
+   5.5 习题专区
+   ===================================================================== */
+var QS = [
+  {id:'b1', level:'basic', tag:'易错点：电子不进入溶液',
+   stem:'关于原电池的叙述，正确的是',
+   opts:['电子由正极经外电路流向负极','负极发生还原反应',
+         '溶液中阳离子移向正极、阴离子移向负极','电子可以穿过溶液从负极到达正极'],
+   ans:2,
+   why:'负极失电子、发生氧化反应；电子只在外电路中移动，不进入溶液；溶液靠离子定向移动导电，阳离子移向正极、阴离子移向负极。',
+   demo:'galvanic|Zn|Cu|CuSO4|2'},
+
+  {id:'b2', level:'basic', tag:'易错点：正极反应要看溶液里有什么',
+   stem:'铜锌原电池（电解质为稀硫酸）工作时，正极的电极反应式是',
+   opts:['Zn − 2e⁻ → Zn²⁺','2H⁺ + 2e⁻ → H₂↑','Cu²⁺ + 2e⁻ → Cu','O₂ + 2H₂O + 4e⁻ → 4OH⁻'],
+   ans:1,
+   why:'稀硫酸中没有 Cu²⁺，正极上是溶液中的 H⁺ 得电子生成 H₂；Zn 作负极，发生 Zn − 2e⁻ → Zn²⁺。',
+   demo:'galvanic|Zn|Cu|H2SO4|2'},
+
+  {id:'b3', level:'basic', tag:'易错点：构成原电池的三个条件',
+   stem:'下列组合能构成原电池的是',
+   opts:['两块铜片插入稀硫酸','锌片和铜片插入蔗糖溶液',
+         '锌片和铜片插入稀硫酸','两块石墨棒插入硫酸铜溶液'],
+   ans:2,
+   why:'构成原电池需要两个活泼性不同的电极、电解质溶液和闭合回路。同种材料没有电势差；蔗糖溶液不导电；两块石墨都是惰性电极，不能被氧化。',
+   demo:'galvanic|Zn|Cu|H2SO4|2'},
+
+  {id:'b4', level:'basic', tag:'易错点：阴阳极由接线决定',
+   stem:'电解池中，与电源正极相连的电极叫____，该极发生____反应',
+   opts:['阴极，还原','阳极，氧化','阴极，氧化','阳极，还原'],
+   ans:1,
+   why:'电解池的阴阳极由电源接线决定：接正极的是阳极，发生氧化反应（失电子）；接负极的是阴极，发生还原反应。这一点和原电池按材料活泼性定正负极完全不同。',
+   demo:'electrolytic|Cu|Pt|CuSO4|3'},
+
+  {id:'b5', level:'basic', tag:'易错点：阴离子放电顺序',
+   stem:'用石墨电极电解氯化钠溶液，阳极产物是',
+   opts:['H₂','O₂','Cl₂','Na'],
+   ans:2,
+   why:'阳极上 Cl⁻ 先于 OH⁻ 放电，生成黄绿色、有刺激性气味的 Cl₂；阴极是水得电子放出 H₂。',
+   demo:'electrolytic|Cu|C|NaCl|2.6'},
+
+  {id:'b6', level:'basic', tag:'易错点：阳离子放电顺序',
+   stem:'用惰性电极电解硫酸铜溶液，阴极产物是',
+   opts:['Cu','H₂','O₂','SO₂'],
+   ans:0,
+   why:'阴极上 Cu²⁺ 得电子能力远强于 H⁺，析出红色铜；阳极是水失电子放出 O₂。',
+   demo:'electrolytic|Cu|Pt|CuSO4|2.5'},
+
+  {id:'b7', level:'basic', tag:'易错点：离子迁移方向',
+   stem:'原电池工作时，溶液中阴离子的移动方向是',
+   opts:['移向正极','移向负极','不移动','同时移向两极'],
+   ans:1,
+   why:'原电池中负极失电子、带正电性，吸引阴离子；阳离子则移向正极。电解池中正好相反：阳离子移向阴极。',
+   demo:'galvanic|Zn|Cu|CuSO4|2'},
+
+  {id:'b8', level:'basic', tag:'易错点：电子只走外电路',
+   stem:'关于原电池中的电子流向，正确的是',
+   opts:['电子从负极经溶液流向正极','电子从负极经导线流向正极',
+         '电子从正极经导线流向负极','电子从正极经溶液流向负极'],
+   ans:1,
+   why:'电子只在外电路中移动，从负极流向正极，不进入溶液；溶液中移动的是离子。',
+   demo:'galvanic|Zn|Cu|CuSO4|2'},
+
+  {id:'a1', level:'adv', tag:'易错点：电动势与 ΔG 的符号',
+   stem:'锌铜原电池（CuSO₄ 溶液）中，E°(Cu²⁺/Cu) = +0.34 V，E°(Zn²⁺/Zn) = −0.76 V。该电池的电动势与标准吉布斯自由能变约为',
+   opts:['0.34 V，−65.6 kJ/mol','1.10 V，−212 kJ/mol','1.10 V，+212 kJ/mol','−1.10 V，−212 kJ/mol'],
+   ans:1,
+   why:'E° = E°(正极) − E°(负极) = 0.34 − (−0.76) = 1.10 V；n = 2，ΔG° = −nFE° = −2 × 96485 × 1.10 ≈ −2.12×10⁵ J/mol ≈ −212 kJ/mol。负值说明反应自发，这正是原电池能对外做功的原因。',
+   demo:'galvanic|Zn|Cu|CuSO4|2'},
+
+  {id:'a2', level:'adv', tag:'易错点：法拉第定律忘了除以 n',
+   stem:'以 0.50 A 的电流电解硫酸铜溶液 10 min，阴极析出铜的质量约为（M(Cu) = 63.5 g/mol，F = 96485 C/mol）',
+   opts:['0.050 g','0.099 g','0.198 g','0.396 g'],
+   ans:1,
+   why:'Q = It = 0.50 × 600 = 300 C，n(e⁻) = 300/96485 ≈ 3.11×10⁻³ mol；由 Cu²⁺ + 2e⁻ → Cu 得 n(Cu) ≈ 1.56×10⁻³ mol，m ≈ 1.56×10⁻³ × 63.5 ≈ 0.099 g。',
+   demo:'electrolytic|Pt|Pt|CuSO4|2.5'},
+
+  {id:'a3', level:'adv', tag:'易错点：把电解盐水写成电解熔融 NaCl',
+   stem:'用石墨电极电解氯化钠溶液，下列说法正确的是',
+   opts:['阳极产生氢气','阴极区溶液的 pH 增大',
+         '总反应为 2NaCl → 2Na + Cl₂↑','电解过程中溶液 pH 保持不变'],
+   ans:1,
+   why:'阴极是水得电子：2H₂O + 2e⁻ → H₂↑ + 2OH⁻，阴极区变碱、pH 增大；阳极放 Cl₂；总反应为 2NaCl + 2H₂O → 2NaOH + H₂↑ + Cl₂↑。Na⁺ 在水溶液中不会被还原。',
+   demo:'electrolytic|C|C|NaCl|2.6'},
+
+  {id:'a4', level:'adv', tag:'易错点：活性阳极不会放氧气',
+   stem:'以铜为阳极、石墨为阴极电解硫酸铜溶液，通电一段时间后',
+   opts:['阳极质量减小、阴极质量增大，溶液浓度基本不变','两极质量都不变',
+         '阳极产生氧气','溶液蓝色明显加深'],
+   ans:0,
+   why:'铜是活性电极，阳极上铜本身失电子溶解，不产生 O₂；阴极析出铜。溶解与析出的量相等，溶液浓度基本不变——这正是电镀与电解精炼的原理。',
+   demo:'electrolytic|Pt|Cu|CuSO4|2'},
+
+  {id:'a5', level:'adv', tag:'易错点：中性溶液里得电子的是溶解氧',
+   stem:'锌片和铜片插入氯化钠溶液构成原电池，工作时正极的主要反应是',
+   opts:['2H⁺ + 2e⁻ → H₂↑','O₂ + 2H₂O + 4e⁻ → 4OH⁻','Na⁺ + e⁻ → Na','Cu²⁺ + 2e⁻ → Cu'],
+   ans:1,
+   why:'中性溶液中 H⁺ 浓度极低，得电子的是溶解氧：O₂ + 2H₂O + 4e⁻ → 4OH⁻，这就是吸氧腐蚀。Na⁺ 在水溶液中不会被还原。',
+   demo:'galvanic|Zn|Cu|NaCl|2'},
+
+  {id:'a6', level:'adv', tag:'易错点：串联电路电子数相同',
+   stem:'把硝酸银溶液和硫酸铜溶液两个电解池串联，通入 1 mol 电子，两池阴极析出金属的物质的量之比为（Ag : Cu）',
+   opts:['1 : 1','2 : 1','1 : 2','4 : 1'],
+   ans:1,
+   why:'串联时通过各池的电子数相同。1 mol e⁻ 可析出 1 mol Ag（Ag⁺ + e⁻ → Ag），而 Cu²⁺ + 2e⁻ → Cu 只能析出 0.5 mol Cu，故为 2 : 1。',
+   demo:'electrolytic|Pt|Pt|AgNO3|2'},
+
+  {id:'a7', level:'adv', tag:'易错点：分解电压是门槛',
+   stem:'用铂电极电解氯化钠溶液，理论分解电压约 2.19 V。若只加 1.5 V 电压，最可能观察到的现象是',
+   opts:['正常放出氢气和氯气','几乎无气泡，电解不能明显进行','只放出氢气','只放出氯气'],
+   ans:1,
+   why:'外加电压必须超过理论分解电压，反应才能被驱动。1.5 V 小于 2.19 V，几乎没有电流，观察不到明显气泡。',
+   demo:'electrolytic|Pt|Pt|NaCl|1.5'},
+
+  {id:'a8', level:'adv', tag:'易错点：能斯特方程里 Q 的方向',
+   stem:'锌铜电池 Zn | Zn²⁺(0.10 mol/L) ‖ Cu²⁺(0.010 mol/L) | Cu，E° = 1.10 V。298 K 时电动势约为',
+   opts:['1.10 V','1.07 V','1.13 V','1.04 V'],
+   ans:1,
+   why:'Zn + Cu²⁺ → Zn²⁺ + Cu，n = 2，Q = c(Zn²⁺)/c(Cu²⁺) = 0.10/0.010 = 10。E = E° − (0.0592/2)·lg Q = 1.10 − 0.0296 = 1.07 V。阳极离子浓度偏高、阴极离子偏低，电动势下降。',
+   demo:'galvanic|Zn|Cu|CuSO4|2'},
+
+  {id:'a9', level:'adv', tag:'易错点：lg K 与 ΔG° 的换算',
+   stem:'已知 Zn | Zn²⁺ ‖ Cu²⁺ | Cu 的 E° = 1.10 V，n = 2，298 K。该反应的标准平衡常数 lg K 约为',
+   opts:['18.6','37.2','74.4','0.037'],
+   ans:1,
+   why:'由 ΔG° = −nFE° 与 ΔG° = −RT lnK 得 lnK = nFE°/RT，换成常用对数 lg K = nE°/0.0592 = 2 × 1.10 / 0.0592 ≈ 37.2，K ≈ 1.6×10³⁷。E° 越大，平衡越偏向产物。',
+   demo:'galvanic|Zn|Cu|CuSO4|2'},
+
+  {id:'a10', level:'adv', tag:'易错点：电池符号的书写规则',
+   stem:'锌铜原电池（双液、盐桥）的电池符号，书写正确的是',
+   opts:['Cu(s) | Cu²⁺(aq) ‖ Zn²⁺(aq) | Zn(s)',
+         'Zn(s) | Zn²⁺(aq) ‖ Cu²⁺(aq) | Cu(s)',
+         'Zn²⁺(aq) | Zn(s) ‖ Cu(s) | Cu²⁺(aq)',
+         'Zn(s) ‖ Zn²⁺(aq) | Cu²⁺(aq) ‖ Cu(s)'],
+   ans:1,
+   why:'规则：负极写在左边、正极写在右边；单竖线表示相界面，双竖线表示盐桥；电解质溶液写在两电极之间。所以是 Zn(s) | Zn²⁺(aq) ‖ Cu²⁺(aq) | Cu(s)。',
+   demo:'galvanic|Zn|Cu|CuSO4|2|dual'},
+
+  {id:'a11', level:'adv', tag:'易错点：实际电压为何高于理论值',
+   stem:'用铂电极电解 1 mol/L 氯化钠溶液，理论分解电压约 2.19 V，但实际要加到 3.5 V 左右才看到明显气泡。最可能的原因是',
+   opts:['温度太低，反应速率慢','电极面积太小','电极反应存在超电势，且溶液与电路有内阻','氯化钠没有完全电离'],
+   ans:2,
+   why:'理论分解电压只由热力学决定（E(阳极) − E(阴极)）。实际电解还要克服阴极析氢、阳极析氯的超电势，以及溶液和接触电阻带来的电压降，所以实际分解电压明显更高。',
+   demo:'electrolytic|Pt|Pt|NaCl|2.6'},
+
+  {id:'a12', level:'adv', tag:'易错点：浓差电池与零电动势',
+   stem:'下列电池中，298 K 时电动势为 0 的是',
+   opts:['Zn | Zn²⁺(1 mol/L) ‖ Cu²⁺(1 mol/L) | Cu',
+         'Cu | Cu²⁺(1 mol/L) ‖ Cu²⁺(1 mol/L) | Cu',
+         'Zn | Zn²⁺(0.1 mol/L) ‖ Cu²⁺(1 mol/L) | Cu',
+         'Ag | Ag⁺(0.01 mol/L) ‖ Ag⁺(1 mol/L) | Ag'],
+   ans:1,
+   why:'两极材料相同、离子浓度也相同时，E° = 0 且 Q = 1，由能斯特方程得 E = 0，不能对外做功。D 是浓差电池：电极相同但浓度不同，E = −(0.0592/1)·lg(0.01/1) = +0.118 V，可以放电。',
+   demo:'galvanic|Cu|Cu|CuSO4|2|dual|-2|0'}
+];
+
+var drill = {level:'basic', answers:{}};
+try{
+  var sv = JSON.parse(localStorage.getItem('echem-drill') || '{}');
+  if(sv && sv.answers) drill.answers = sv.answers;
+}catch(e){}
+function saveDrill(){
+  try{ localStorage.setItem('echem-drill', JSON.stringify({answers:drill.answers})); }catch(e){}
+}
+
+function renderDrill(){
+  var list = QS.filter(function(q){ return q.level === drill.level; });
+  var html = '';
+  list.forEach(function(q, i){
+    var ans = drill.answers[q.id];
+    var answered = (ans !== undefined);
+    var opts = q.opts.map(function(o, j){
+      var cls = 'opt';
+      if(answered){
+        if(j === q.ans) cls += ' right';
+        else if(j === ans) cls += ' wrong';
+        cls += ' locked';
+      }
+      return '<div class="' + cls + '" data-q="' + q.id + '" data-i="' + j + '">' +
+             '<span class="key">' + 'ABCD'[j] + '</span><span>' + o + '</span></div>';
+    }).join('');
+
+    var exp = '';
+    if(answered){
+      var ok = (ans === q.ans);
+      exp = '<div class="exp ' + (ok ? '' : 'no') + '">' +
+              '<b>' + (ok ? '✓ 回答正确' : '✗ 正确答案是 ' + 'ABCD'[q.ans]) + '</b>' +
+              '<p>' + q.why + '</p>' +
+              (q.demo ? '<button class="ctrl demo" data-demo="' + q.demo + '">↗ 回实验台复现</button>' : '') +
+            '</div>';
+    }
+    html += '<div class="qcard">' +
+              '<div class="qhead"><span class="qnum">' + (i+1) + '</span>' +
+              '<span class="qlevel ' + q.level + '">' + (q.level === 'basic' ? '基础' : '拔高') + '</span>' +
+              '<span class="qtag">' + q.tag + '</span></div>' +
+              '<div class="qstem">' + q.stem + '</div>' +
+              '<div class="opts">' + opts + '</div>' + exp +
+            '</div>';
+  });
+  $('qlist').innerHTML = html;
+
+  var done = list.filter(function(q){ return drill.answers[q.id] !== undefined; }).length;
+  var right = list.filter(function(q){ return drill.answers[q.id] === q.ans; }).length;
+  $('drillScore').innerHTML = '<b>' + done + '</b>/' + list.length + ' 已答 · 正确 <b>' + right + '</b>';
+
+  /* 错题本：统计错因标签 */
+  var wrong = QS.filter(function(q){
+    return drill.answers[q.id] !== undefined && drill.answers[q.id] !== q.ans;
+  });
+  var tagCount = {};
+  wrong.forEach(function(q){ tagCount[q.tag] = (tagCount[q.tag] || 0) + 1; });
+  var top = Object.keys(tagCount).map(function(k){ return { t: k, n: tagCount[k] }; })
+              .sort(function(a, b){ return b.n - a.n; }).slice(0, 3);
+  $('errBook').innerHTML = top.length
+    ? '<span class="lb">最常错</span>' + top.map(function(x){
+        return '<span class="tagx">' + x.t + ' ×' + x.n + '</span>';
+      }).join('')
+    : '<span class="lb">还没有错题记录 · 做错的题会自动归类到这里</span>';
+}
+
+function answerQ(id, idx){
+  if(drill.answers[id] !== undefined) return;
+  drill.answers[id] = idx;
+  saveDrill();
+  renderDrill();
+}
+
+function gotoDemo(spec){
+  var p = spec.split('|');
+  if(p[0] === 'galvanic' || p[0] === 'electrolytic') st.mode = p[0];
+  if(EL[p[1]]) st.left = p[1];
+  if(EL[p[2]]) st.right = p[2];
+  if(SOL[p[3]]) st.electrolyte = p[3];
+  if(p[4] && !isNaN(parseFloat(p[4]))) st.voltage = parseFloat(p[4]);
+  st.cell = (p[5] === 'dual' && st.mode === 'galvanic') ? 'dual' : 'single';
+  if(p[6] !== undefined && !isNaN(parseFloat(p[6]))) st.logA = parseFloat(p[6]);
+  if(p[7] !== undefined && !isNaN(parseFloat(p[7]))) st.logC = parseFloat(p[7]);
+  syncModeButtons();
+  render(true);
+  switchTab('bench');
+}
+
+
+/* =====================================================================
+   5.6 视频微课（Canvas 实时绘制）
+   ===================================================================== */
+var VW = 960, VH = 540;
+
+function rrect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+function vText(ctx,t,x,y,size,color,align,bold){
+  ctx.font = (bold?'bold ':'') + size + 'px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle = color; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(t,x,y);
+}
+function vBg(ctx){
+  var g = ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,'#f9fcff'); g.addColorStop(1,'#e6f0fa');
+  ctx.fillStyle = g; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle = 'rgba(31,95,208,.05)';
+  for(var x=20;x<VW;x+=40) for(var y=20;y<VH;y+=40) ctx.fillRect(x,y,2,2);
+}
+function vBeaker(ctx, liquid){
+  var x=330,y=236,w=300,h=196;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x+6,y+96); ctx.lineTo(x+w-6,y+96); ctx.lineTo(x+w-6,y+h-16);
+  ctx.quadraticCurveTo(x+w-6,y+h,x+w-30,y+h);
+  ctx.lineTo(x+30,y+h); ctx.quadraticCurveTo(x+6,y+h,x+6,y+h-16);
+  ctx.closePath();
+  ctx.fillStyle = liquid; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x+6,y+96); ctx.lineTo(x+w-6,y+96);
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.stroke();
+  rrect(ctx,x,y,w,h,16);
+  ctx.strokeStyle = '#b9c9db'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.restore();
+}
+function vElectrode(ctx,x,y,w,h,color,label,ink){
+  rrect(ctx,x,y,w,h,5);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.strokeStyle = 'rgba(20,30,45,.22)'; ctx.lineWidth = 1.2; ctx.stroke();
+  if(label) vText(ctx,label,x+w/2,y+22,14,ink||'#fff','center',true);
+}
+function vWire(ctx,pts,color,w){
+  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+}
+function vMeter(ctx,cx,cy,ang){
+  ctx.beginPath(); ctx.arc(cx,cy,30,0,Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#7c8ba0'; ctx.lineWidth = 3; ctx.stroke();
+  vText(ctx,'A',cx,cy-13,11,'#8496ad');
+  var r = ang*Math.PI/180;
+  ctx.beginPath(); ctx.moveTo(cx,cy+14);
+  ctx.lineTo(cx + Math.sin(r)*25, cy+14 - Math.cos(r)*25);
+  ctx.strokeStyle = '#d94a3d'; ctx.lineWidth = 2.6; ctx.lineCap='round'; ctx.stroke();
+}
+function vSource(ctx,cx,cy){
+  rrect(ctx,cx-32,cy-19,64,38,8);
+  ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#7c8ba0'; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='#4b5f7a'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(cx-14,cy-8); ctx.lineTo(cx-14,cy+8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-5,cy-4); ctx.lineTo(cx-5,cy+4); ctx.stroke();
+  vText(ctx,'+ −',cx+13,cy,11,'#4b5f7a');
+}
+function pathPoint(pts,u){
+  var segs = [], total = 0;
+  for(var i=1;i<pts.length;i++){
+    var d = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+    segs.push(d); total += d;
+  }
+  var target = u*total, acc = 0;
+  for(var j=1;j<pts.length;j++){
+    if(acc + segs[j-1] >= target){
+      var k = (target-acc)/segs[j-1];
+      return [pts[j-1][0]+(pts[j][0]-pts[j-1][0])*k, pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k];
+    }
+    acc += segs[j-1];
+  }
+  return pts[pts.length-1];
+}
+function vElectrons(ctx, pts, p, reverse){
+  var arr = reverse ? pts.slice().reverse() : pts;
+  for(var i=0;i<5;i++){
+    var u = ((p*2.4 + i*0.2) % 1);
+    var q = pathPoint(arr,u);
+    if(Math.hypot(q[0]-493,q[1]-150) < 36) continue;
+    ctx.beginPath(); ctx.arc(q[0],q[1],5.2,0,Math.PI*2);
+    ctx.fillStyle = '#1f5fd0'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+}
+function vIon(ctx,x,y,txt,color){
+  ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2);
+  ctx.fillStyle = color; ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1;
+  vText(ctx,txt,x,y+0.5,9,'#fff','center',true);
+}
+function vCard(ctx,x,y,w,h){
+  rrect(ctx,x,y,w,h,14);
+  ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+  ctx.strokeStyle = '#dbe7f4'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+/* ---------- 场景 ---------- */
+function baseDevice(ctx,o){
+  o = o || {};
+  vBg(ctx);
+  vBeaker(ctx, o.liquid || '#5fb0e6');
+  var shrink = o.shrink || 0;
+  vElectrode(ctx, 400, 200 + shrink*12, 26, 200 - shrink*24, o.leftColor || '#aeb7c0', 'Zn', '#20262e');
+  vElectrode(ctx, 560, 200 + (o.grow||0)*12, 26, 200 - (o.grow||0)*24, o.rightColor || '#c4772f', 'Cu', '#fff');
+  if(o.source){ vWire(ctx,[[413,200],[413,150],[573,150],[573,200]],'#7c8ba0',5); vSource(ctx,493,150); }
+  else if(o.wire !== false){ vWire(ctx,[[413,200],[413,150],[573,150],[573,200]],'#7c8ba0',5); }
+  if(o.meter) vMeter(ctx,493,150,o.ang===undefined?-52:o.ang);
+}
+
+function v1s1(ctx,p,t){
+  baseDevice(ctx,{wire:false, liquid:'#5fb0e6'});
+  var n = Math.min(10, Math.floor(p*12));
+  for(var i=0;i<n;i++){
+    ctx.beginPath();
+    ctx.arc(400 + (i%2?5:-5), 300 + i*8, 3.2, 0, Math.PI*2);
+    ctx.fillStyle = '#c4772f'; ctx.globalAlpha=.85; ctx.fill(); ctx.globalAlpha=1;
+  }
+  vText(ctx,'没有闭合回路 → 没有电流',480,470,22,'#8d2b21','center',true);
+  vText(ctx,'锌表面只是直接置换出铜',480,502,15,'#8496ad');
+}
+
+function v1s2(ctx,p,t){
+  baseDevice(ctx,{meter:true, ang:-52 + Math.min(1,p*3)*62});
+  vElectrons(ctx, [[413,200],[413,150],[573,150],[573,200]], p, false);
+  vText(ctx,'e⁻',435,128,15,'#1f5fd0','center',true);
+  vText(ctx,'电子由负极（Zn）经导线流向正极（Cu）',480,470,20,'#1d6fd0','center',true);
+  vText(ctx,'电流方向与之相反',480,502,14,'#8496ad');
+}
+
+function v1s3(ctx,p,t){
+  baseDevice(ctx,{meter:true, ang:10});
+  var dir = (p*2)%1;
+  vIon(ctx, 480 - dir*130, 360, 'SO₄²⁻', '#c97b12');
+  vIon(ctx, 480 + dir*130, 330, 'Cu²⁺', '#2f7fd0');
+  vText(ctx,'阳离子 →',620,300,15,'#2f7fd0','start',true);
+  vText(ctx,'← 阴离子',340,390,15,'#c97b12','end',true);
+  vText(ctx,'电子不进入溶液，靠离子定向迁移导电',480,470,20,'#22406b','center',true);
+}
+
+function v1s4(ctx,p,t){
+  vBg(ctx);
+  vCard(ctx,230,110,500,300);
+  vText(ctx,'Zn | Zn²⁺ ‖ Cu²⁺ | Cu',480,160,26,'#16365e','center',true);
+  vText(ctx,'E°(正极) = +0.34 V',480,215,19,'#2f7fd0');
+  vText(ctx,'E°(负极) = −0.76 V',480,252,19,'#d94a3d');
+  vText(ctx,'E = 0.34 − (−0.76) = 1.10 V',480,300,23,'#0d8a70','center',true);
+  vText(ctx,'ΔG° = −nFE° ≈ −212 kJ/mol  ·  反应自发',480,345,17,'#4b5f7a');
+  vText(ctx,'差值越大，推动电子流动的"势"越强',480,465,18,'#22406b','center',true);
+}
+
+function v2s1(ctx,p,t){
+  baseDevice(ctx,{source:true, liquid:'#5fb0e6'});
+  vText(ctx,'把电流表换成电源',480,470,22,'#0d8a70','center',true);
+  vText(ctx,'反应的方向，由外接电源决定',480,502,15,'#8496ad');
+}
+function v2s2(ctx,p,t){
+  baseDevice(ctx,{source:true, liquid:'#5fb0e6'});
+  vElectrons(ctx, [[413,200],[413,150],[573,150],[573,200]], p, true);
+  vText(ctx,'电源把电子从阳极"抽走"、压到阴极',480,470,20,'#0d8a70','center',true);
+  vText(ctx,'非自发反应被强行驱动',480,502,14,'#8496ad');
+}
+function v2s3(ctx,p,t){
+  baseDevice(ctx,{source:true, shrink:Math.min(1,p*1.2), liquid:'#5fb0e6'});
+  for(var i=0;i<10;i++){
+    var ph = ((p*0.5 + i*0.1)%1);
+    ctx.beginPath(); ctx.arc(560 + (i%2?16:-16), 330 - ph*70, 2.6 + ph*2, 0, Math.PI*2);
+    ctx.fillStyle='#e29a4a'; ctx.globalAlpha = (1-ph)*0.9; ctx.fill(); ctx.globalAlpha=1;
+  }
+  vText(ctx,'阳极 Cu 溶解，阴极析出 Cu',480,470,20,'#16365e','center',true);
+  vText(ctx,'溶解多少就析出多少 → 溶液浓度基本不变（电镀）',480,502,14,'#8496ad');
+}
+function v2s4(ctx,p,t){
+  vBg(ctx);
+  vCard(ctx,200,120,560,290);
+  vText(ctx,'分解电压：电解的"门槛"',480,168,24,'#16365e','center',true);
+  var y = 235;
+  ctx.fillStyle = '#e7eef7'; rrect(ctx,270,y,420,26,13); ctx.fill();
+  ctx.fillStyle = '#c7d7e8'; rrect(ctx,270,y,420*0.28,26,13); ctx.fill();
+  vText(ctx,'0.5 V',300,y-22,15,'#8496ad');
+  ctx.fillStyle = '#0d8a70'; rrect(ctx,270,y,420*0.62,26,13); ctx.fill();
+  vText(ctx,'2.19 V',480,y-22,15,'#0d8a70','center',true);
+  vText(ctx,'电压不足 → 几乎没有电流、看不到气泡',480,320,17,'#8d2b21');
+  vText(ctx,'超过偏压 → 电解正常进行',480,352,17,'#0d8a70');
+}
+
+function v3s1(ctx,p,t){
+  vBg(ctx);
+  vBeaker(ctx,'#eef4fa');
+  vElectrode(ctx,400,200,26,200,'#3c4249','C','#fff');
+  vElectrode(ctx,560,200,26,200,'#3c4249','C','#fff');
+  vWire(ctx,[[413,200],[413,150],[573,150],[573,200]],'#7c8ba0',5);
+  vSource(ctx,493,150);
+  for(var i=0;i<7;i++){
+    var ph = ((p*1.6 + i*0.14)%1);
+    ctx.beginPath(); ctx.arc(560 + (i%2?20:-20), 380 - ph*90, 3+ph*3, 0, Math.PI*2);
+    ctx.fillStyle = '#b9d84a'; ctx.globalAlpha = (1-ph)*0.85; ctx.fill(); ctx.globalAlpha=1;
+  }
+  vText(ctx,'Cl₂ ↑',600,300,16,'#7a8f1f','start',true);
+  vText(ctx,'阳极：2Cl⁻ − 2e⁻ → Cl₂↑',480,470,20,'#16365e','center',true);
+  vText(ctx,'Cl⁻ 比 OH⁻ 先放电',480,502,14,'#8496ad');
+}
+
+function v3s2(ctx,p,t){
+  vBg(ctx);
+  vBeaker(ctx,'#5fb0e6');
+  vElectrode(ctx,400,200 + Math.min(1,p*1.2)*14, 26, 200 - Math.min(1,p*1.2)*28, '#c4772f','Cu','#fff');
+  vElectrode(ctx,560,200,26,200,'#3c4249','C','#fff');
+  vWire(ctx,[[413,200],[413,150],[573,150],[573,200]],'#7c8ba0',5);
+  vSource(ctx,493,150);
+  vText(ctx,'阳极材料本身被氧化溶解',480,470,20,'#16365e','center',true);
+  vText(ctx,'Cu − 2e⁻ → Cu²⁺ ，轮不到溶液中的离子',480,502,14,'#8496ad');
+}
+
+function v3s3(ctx,p,t){
+  vBg(ctx);
+  var rows = [
+    {t:'Ag⁺ + e⁻ → Ag', e:'+0.80 V', c:'#8a7bd8'},
+    {t:'Cu²⁺ + 2e⁻ → Cu', e:'+0.34 V', c:'#2f7fd0'},
+    {t:'2H⁺ + 2e⁻ → H₂', e:'0.00 V', c:'#4b9bbf'},
+    {t:'Na⁺ + e⁻ → Na', e:'−2.71 V', c:'#9aa7b8'}
+  ];
+  vText(ctx,'阴极：谁先得电子？',480,120,24,'#16365e','center',true);
+  rows.forEach(function(r,i){
+    var y = 170 + i*72;
+    var on = (p*4) > i;
+    ctx.globalAlpha = on ? 1 : .35;
+    vCard(ctx,240,y-26,480,54);
+    ctx.beginPath(); ctx.arc(280,y,10,0,Math.PI*2); ctx.fillStyle=r.c; ctx.fill();
+    vText(ctx,r.t,310,y,17,'#1b2b45','start',true);
+    vText(ctx,r.e,700,y,17,'#4b5f7a','end');
+    ctx.globalAlpha = 1;
+  });
+  vText(ctx,'氧化性越强，越先被还原',480,470,17,'#22406b','center',true);
+}
+
+var VID = [
+  {id:'v1', title:'电子为什么自己跑', sub:'原电池的自发驱动', demo:'galvanic|Zn|Cu|CuSO4|2', total:58,
+   scenes:[
+     {t:0,  n:'无回路 · 无电流', cap:'左边锌片、右边铜片，一起浸入硫酸铜溶液。没有导线、没有电流表——此时电路并不闭合。', draw:v1s1},
+     {t:13, n:'接上导线，指针偏转', cap:'接上导线和电流表：电子改走外电路，从锌经导线流向铜，指针立刻偏转。', draw:v1s2},
+     {t:28, n:'离子定向迁移', cap:'电子不进入溶液。溶液里靠 Cu²⁺ 移向正极、SO₄²⁻ 移向负极来搬运电荷。', draw:v1s3},
+     {t:42, n:'1.10 V 的推动力', cap:'E = 0.34 − (−0.76) = 1.10 V，ΔG° ≈ −212 kJ/mol：这就是反应自发进行的原因。', draw:v1s4}
+   ],
+   quiz:{q:'原电池工作时，电子在哪里移动？', opts:['外电路（导线）','溶液内部'], ans:0,
+         why:'电子只在外电路中移动；溶液中是离子定向迁移。这也是"电子不进入溶液"这条结论的来源。'}},
+
+  {id:'v2', title:'被推着走的反应', sub:'电解池与电镀', demo:'electrolytic|Cu|Pt|CuSO4|2', total:56,
+   scenes:[
+     {t:0,  n:'换上电源', cap:'同一套装置，把电流表换成电源——反应的方向，由外接电源决定。', draw:v2s1},
+     {t:14, n:'电子被抽向阴极', cap:'电源把电子从阳极"抽走"、压向阴极，非自发的反应被强行驱动。', draw:v2s2},
+     {t:28, n:'电镀：浓度不变', cap:'铜阳极不断溶解，阴极不断析出铜：溶解多少就析出多少，溶液浓度几乎不变。', draw:v2s3},
+     {t:42, n:'分解电压的门槛', cap:'但要让这个过程真正发生，外加电压必须超过分解电压这道门槛。', draw:v2s4}
+   ],
+   quiz:{q:'以铜为阳极电解硫酸铜溶液，阳极会发生什么？', opts:['铜本身溶解','放出氧气'], ans:0,
+         why:'铜是活性电极，阳极上铜优先失电子溶解（Cu − 2e⁻ → Cu²⁺），不会放出氧气。'}},
+
+  {id:'v3', title:'谁先放电', sub:'放电顺序与电极材料', demo:'electrolytic|C|C|NaCl|2.6', total:44,
+   scenes:[
+     {t:0,  n:'Cl⁻ 先放电', cap:'惰性电极电解氯化钠溶液：阳极上 Cl⁻ 先于 OH⁻ 放电，放出黄绿色氯气。', draw:v3s1},
+     {t:14, n:'活性阳极优先溶解', cap:'如果阳极换成铜这类活泼金属，它会自己先被氧化，轮不到溶液里的离子。', draw:v3s2},
+     {t:28, n:'阴极的排队顺序', cap:'阴极上则按氧化性强弱排队：Ag⁺ > Cu²⁺ > H⁺ > Na⁺，越靠前越先得电子。', draw:v3s3}
+   ],
+   quiz:{q:'用石墨电极电解 NaCl 溶液，阳极产物是？', opts:['Cl₂','O₂'], ans:0,
+         why:'Cl⁻ 的放电能力强于 OH⁻，阳极生成 Cl₂；若换成 Na₂SO₄ 溶液，阳极才会放出 O₂。'}}
+];
+
+var vstate = {idx:0, t:0, playing:false, last:0, quizShown:false};
+
+function curVid(){ return VID[vstate.idx]; }
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  var m = Math.floor(sec/60), s = sec%60;
+  return (m<10?'0':'') + m + ':' + (s<10?'0':'') + s;
+}
+
+function sceneAt(vid, t){
+  var cur = vid.scenes[0];
+  for(var i=0;i<vid.scenes.length;i++){
+    if(t >= vid.scenes[i].t) cur = vid.scenes[i];
+  }
+  return cur;
+}
+
+function drawVideo(){
+  var cv = $('vcanvas'); if(!cv) return;
+  var ctx = cv.getContext('2d');
+  var v = curVid();
+  var sc = sceneAt(v, vstate.t);
+  var next = v.scenes[v.scenes.indexOf(sc)+1];
+  var end = next ? next.t : v.total;
+  var p = Math.max(0, Math.min(1, (vstate.t - sc.t) / Math.max(0.001, end - sc.t)));
+  ctx.clearRect(0,0,VW,VH);
+  sc.draw(ctx, p, vstate.t);
+  $('vcap').textContent = sc.cap;
+  $('vTitle').textContent = v.title;
+  $('vSub').textContent = v.sub;
+  $('vfill').style.width = (vstate.t / v.total * 100).toFixed(2) + '%';
+  $('vtime').textContent = fmtTime(vstate.t) + ' / ' + fmtTime(v.total);
+  var active = (vstate.t >= v.total);
+  if(active && !vstate.quizShown){ showQuiz(); }
+}
+
+function showQuiz(){
+  vstate.quizShown = true;
+  vstate.playing = false;
+  $('vplay').textContent = '▶ 播放';
+  var v = curVid();
+  $('vquiz').innerHTML =
+    '<div class="vq" id="vqBox"><div class="qt">检查一下：' + v.quiz.q + '</div>' +
+    '<div class="qo">' + v.quiz.opts.map(function(o,i){
+      return '<button data-vi="' + i + '">' + o + '</button>';
+    }).join('') + '</div><div class="qw">' + v.quiz.why + '</div></div>';
+}
+
+function renderVideoList(){
+  var html = '';
+  VID.forEach(function(v,i){
+    html += '<div class="vrow' + (i===vstate.idx?' active':'') + '" data-v="' + i + '">' +
+              '<span class="no">' + (i+1) + '</span>' +
+              '<span class="t">' + v.title + '<small>' + v.sub + '</small></span>' +
+              '<span class="d">' + fmtTime(v.total) + '</span></div>';
+  });
+  $('vlist').innerHTML = html;
+
+  var v = curVid();
+  $('vchapters').innerHTML = v.scenes.map(function(s,i){
+    return '<div class="chap" data-seek="' + s.t + '"><b>' + fmtTime(s.t) + '</b><span>' +
+           (s.n || s.cap.slice(0, 16) + '…') + '</span></div>';
+  }).join('');
+}
+
+function loadVideo(i){
+  vstate.idx = i; vstate.t = 0; vstate.playing = true; vstate.quizShown = false;
+  $('vquiz').innerHTML = '';
+  $('vplay').textContent = '⏸ 暂停';
+  renderVideoList();
+  drawVideo();
+}
+
+function vTick(ts){
+  var dt = Math.min(0.06, (ts - (vstate.last || ts)) / 1000);
+  vstate.last = ts;
+  var active = $('pane-video').classList.contains('active');
+  if(active && vstate.playing){
+    vstate.t = Math.min(curVid().total, vstate.t + dt);
+    if(vstate.t >= curVid().total){
+      vstate.playing = false;
+      $('vplay').textContent = '▶ 播放';
+    }
+    drawVideo();
+  }
+  requestAnimationFrame(vTick);
+}
+
+
+/* =====================================================================
+   6. 实验台动画
+   ===================================================================== */
+var WIRE = [[298,128],[298,58],[462,58],[462,128]];
+var flowEls = null;
+
+function buildFlow(){
+  var flow = $('flow'), fx = $('fx');
+  flow.innerHTML = ''; fx.innerHTML = '';
+  var NS = 'http://www.w3.org/2000/svg';
+
+  flowEls = {electrons:[], cations:[], anions:[], bridge:[]};
+  for(var i=0;i<6;i++){
+    var c = document.createElementNS(NS,'circle');
+    c.setAttribute('r', 5.4);
+    c.setAttribute('fill','#1f5fd0');
+    c.setAttribute('stroke','#ffffff');
+    c.setAttribute('stroke-width','1.4');
+    flow.appendChild(c);
+    flowEls.electrons.push(c);
+  }
+  ['cations','anions'].forEach(function(kind){
+    for(var j=0;j<5;j++){
+      var g = document.createElementNS(NS,'g');
+      var c2 = document.createElementNS(NS,'circle');
+      c2.setAttribute('r', 6.8);
+      c2.setAttribute('fill', kind==='cations' ? '#2f7fd0' : '#c97b12');
+      c2.setAttribute('opacity','.95');
+      c2.setAttribute('stroke','#ffffff');
+      c2.setAttribute('stroke-width','1.2');
+      var t = document.createElementNS(NS,'text');
+      t.setAttribute('font-size','8');
+      t.setAttribute('fill','#fff');
+      t.setAttribute('text-anchor','middle');
+      t.setAttribute('y','2.8');
+      t.textContent = kind==='cations' ? '+' : '−';
+      g.appendChild(c2); g.appendChild(t);
+      flow.appendChild(g);
+      flowEls[kind].push(g);
+    }
+  });
+  /* 盐桥离子 K⁺ / NO₃⁻ */
+  ['K⁺','K⁺','NO₃⁻','NO₃⁻'].forEach(function(txt){
+    var g = document.createElementNS(NS,'g');
+    var c3 = document.createElementNS(NS,'circle');
+    c3.setAttribute('r', 7);
+    c3.setAttribute('fill', txt === 'K⁺' ? '#8a7bd8' : '#4b9bbf');
+    c3.setAttribute('stroke','#ffffff');
+    c3.setAttribute('stroke-width','1.2');
+    var t3 = document.createElementNS(NS,'text');
+    t3.setAttribute('font-size','7');
+    t3.setAttribute('fill','#fff');
+    t3.setAttribute('text-anchor','middle');
+    t3.setAttribute('y','2.4');
+    t3.textContent = txt;
+    g.appendChild(c3); g.appendChild(t3);
+    flow.appendChild(g);
+    flowEls.bridge.push(g);
+  });
+
+  /* 气泡 */
+  flowEls.bubbles = [];
+  for(var b=0;b<10;b++){
+    var bc = document.createElementNS(NS,'circle');
+    bc.setAttribute('fill','#ffffff');
+    bc.setAttribute('stroke','#9fc0ee');
+    bc.setAttribute('stroke-width','.8');
+    fx.appendChild(bc);
+    flowEls.bubbles.push(bc);
+  }
+  /* 阳极气泡（O₂ / Cl₂） */
+  flowEls.bubblesA = [];
+  for(var b2=0;b2<8;b2++){
+    var bc2 = document.createElementNS(NS,'circle');
+    bc2.setAttribute('fill','#ffffff');
+    bc2.setAttribute('stroke','#9fc0ee');
+    bc2.setAttribute('stroke-width','.8');
+    fx.appendChild(bc2);
+    flowEls.bubblesA.push(bc2);
+  }
+  /* 析出颗粒 */
+  flowEls.grains = [];
+  for(var g2=0;g2<16;g2++){
+    var gc = document.createElementNS(NS,'circle');
+    gc.setAttribute('r', 2.4);
+    gc.setAttribute('fill','#e29a4a');
+    gc.setAttribute('stroke','#b9741f');
+    gc.setAttribute('stroke-width','.6');
+    fx.appendChild(gc);
+    flowEls.grains.push(gc);
+  }
+}
+
+function polyLen(pts){
+  var L = 0;
+  for(var i=1;i<pts.length;i++) L += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+  return L;
+}
+function pointAt(pts, dist){
+  var acc = 0;
+  for(var i=1;i<pts.length;i++){
+    var d = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+    if(acc + d >= dist){
+      var t = (dist - acc) / d;
+      return [pts[i-1][0] + (pts[i][0]-pts[i-1][0])*t, pts[i-1][1] + (pts[i][1]-pts[i-1][1])*t];
+    }
+    acc += d;
+  }
+  return pts[pts.length-1];
+}
+
+function drawFrame(){
+  var a = lastA;
+  var show = a && a.status === 'ok' && anim.on;
+  var flow = flowEls;
+  if(!flowEls) return;
+
+  /* ---- 电子 ---- */
+  var eOn = !!(a && a.status === 'ok');
+  var pts = (a && a.flow.electronFrom === 'right') ? WIRE.slice().reverse() : WIRE.slice();
+  var L = polyLen(pts);
+  flow.electrons.forEach(function(c, i){
+    if(!eOn){ c.setAttribute('opacity','0'); return; }
+    var u = ((anim.clock*95 + i*L/6) % L);
+    var p = pointAt(pts, u);
+    var dMeter = Math.hypot(p[0]-380, p[1]-58);
+    c.setAttribute('cx', p[0]);
+    c.setAttribute('cy', p[1]);
+    c.setAttribute('opacity', dMeter < 34 ? '0' : '1');
+  });
+
+  /* ---- 离子 ---- */
+  var ionOn = !!(a && a.status === 'ok');
+  var dualNow = (st.cell === 'dual' && st.mode === 'galvanic');
+  ['cations','anions'].forEach(function(kind){
+    var side = kind === 'cations' ? a.flow.cationSide : a.flow.anionSide;
+    var xT = side === 'left' ? 298 : 462;
+    flow[kind].forEach(function(g, i){
+      if(!ionOn){ g.setAttribute('opacity','0'); return; }
+      var u = ((anim.clock*0.30 + i/5) % 1);
+      var x, y;
+      if(dualNow){
+        var startX = kind === 'cations' ? 410 : 350;
+        var endX   = kind === 'cations' ? 462 : 298;
+        x = startX + (endX - startX) * u;
+        y = 336 - Math.sin(u*Math.PI) * 16 - i*10;
+      }else{
+        x = 380 + (xT - 380) * u;
+        y = 330 - Math.sin(u*Math.PI) * 26 - i*9;
+      }
+      var op = Math.min(1, u*5, (1-u)*5);
+      g.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')');
+      g.setAttribute('opacity', op.toFixed(2));
+    });
+  });
+  /* ---- 盐桥离子 ---- */
+  var bridgePts = [[352,300],[352,150],[408,150],[408,300]];
+  flow.bridge.forEach(function(g, i){
+    if(!ionOn || !dualNow){ g.setAttribute('opacity','0'); return; }
+    var isK = i < 2;
+    var pts = isK ? bridgePts : bridgePts.slice().reverse();
+    var u = ((anim.clock*0.20 + (i % 2) * 0.5) % 1);
+    var p = pathPoint(pts, u);
+    g.setAttribute('transform', 'translate(' + p[0] + ',' + p[1] + ')');
+    g.setAttribute('opacity', Math.min(1, u*7, (1-u)*7).toFixed(2));
+  });
+
+  /* ---- 电极形变（溶解 / 析出） ---- */
+  if(a && a.status === 'ok'){
+    var p = Math.min(1, anim.clock/9);
+    var oxSide = a.flow.electronFrom === 'left' ? 'L' : 'R';   /* 原电池：负极；电解池：阳极 */
+    if(st.mode === 'galvanic'){ oxSide = a.flow.electronFrom; oxSide = (oxSide === 'left') ? 'L' : 'R'; }
+    var anEl = oxSide === 'L' ? st.left : st.right;
+    var isDissolve = anEl && EL[anEl].active;
+    if(isDissolve){
+      var r = $('slot' + oxSide + 'Rect');
+      var baseX = oxSide === 'L' ? 282 : 446;
+      var w = 32 - 3*p, h = 228 - 30*p;
+      r.setAttribute('width', w);
+      r.setAttribute('height', h);
+      r.setAttribute('x', baseX + (32-w)/2);
+    }
+  }
+
+  /* ---- 气泡与析出颗粒 ---- */
+  var redKind = null, redSide = null;
+  if(a && a.status === 'ok'){
+    redKind = (st.mode === 'galvanic')
+      ? (a.left.roleClass === 'pos' ? 'pos' : 'pos')
+      : 'neg';
+    redSide = (st.mode === 'galvanic')
+      ? (a.left.roleClass === 'pos' ? 'L' : 'R')
+      : 'L';
+  }
+  var sol = SOL[st.electrolyte];
+  var prod = (a && a.reduction) ? a.reduction.kind : null;
+
+  flow.bubbles.forEach(function(b, i){
+    if(!(a && a.status === 'ok') || prod !== 'gas'){ b.setAttribute('opacity','0'); return; }
+    var baseX = redSide === 'L' ? 298 : 462;
+    var ph = ((anim.clock*0.42 + i*0.1) % 1);
+    var y = 348 - ph*118;
+    b.setAttribute('fill','#eaf7ff');
+    b.setAttribute('stroke','#5aa0d8');
+    b.setAttribute('stroke-width','1.1');
+    b.setAttribute('cx', baseX + (i%2 ? 20 : -20) + Math.sin(ph*7)*3);
+    b.setAttribute('cy', y);
+    b.setAttribute('r', 2.2 + ph*3.2);
+    b.setAttribute('opacity', (ph<0.12 ? ph*8 : (1-ph)*0.85).toFixed(2));
+  });
+
+  flow.grains.forEach(function(g, i){
+    if(!(a && a.status === 'ok') || prod !== 'deposit'){ g.setAttribute('opacity','0'); return; }
+    var count = Math.min(flow.grains.length, Math.floor(anim.clock*2.2) + 1);
+    if(i >= count){ g.setAttribute('opacity','0'); return; }
+    var baseX = redSide === 'L' ? 298 : 462;
+    var side = (i%2 ? 1 : -1);
+    var row = Math.floor(i/2);
+    g.setAttribute('cx', baseX + side*(10 + (i%3)*1.6));
+    g.setAttribute('cy', 276 + row*9 + (i%2)*3);
+    g.setAttribute('opacity','1');
+  });
+
+  /* ---- 阳极气泡（惰性电极电解时） ---- */
+  var anodeGas = null;
+  if(a && a.status === 'ok' && st.mode === 'electrolytic' && st.right && !EL[st.right].active){
+    anodeGas = sol.inertOx.product;
+  }
+  flow.bubblesA.forEach(function(b, i){
+    if(!anodeGas){ b.setAttribute('opacity','0'); return; }
+    var isCl = (anodeGas === 'Cl₂');
+    b.setAttribute('fill', isCl ? '#d6eb6a' : '#ffffff');
+    b.setAttribute('stroke', isCl ? '#a8c22f' : '#9fc0ee');
+    var ph = ((anim.clock*0.42 + i*0.13) % 1);
+    b.setAttribute('cx', 462 + (i%2 ? 20 : -20) + Math.cos(ph*6)*3);
+    b.setAttribute('cy', 348 - ph*120);
+    b.setAttribute('r', 2.2 + ph*3);
+    b.setAttribute('opacity', (ph<0.12 ? ph*8 : (1-ph)*0.85).toFixed(2));
+  });
+}
+
+function tick(ts){
+  if(!anim.last) anim.last = ts;
+  var dt = Math.min(0.06, (ts - anim.last)/1000);
+  anim.last = ts;
+  if(anim.on) anim.clock += dt;
+  if(!document.hidden && document.getElementById('pane-bench').classList.contains('active')) drawFrame();
+  requestAnimationFrame(tick);
+}
+
+/* =====================================================================
+   7. 交互
+   ===================================================================== */
+var CRUMB = {
+  home:'原电池 ⇄ 电解池 · 交互式学习网页',
+  bench:'实验台 · 自由装配与流向观察',
+  drill:'习题专区 · 基础 8 题 / 拔高 12 题',
+  video:'视频微课 · 三段一分钟动画',
+  notes:'知识要点 · 对照 / 公式 / 误区'
+};
+
+function switchTab(key){
+  if(!$('pane-' + key)) return;
+  document.querySelectorAll('.tabpane').forEach(function(x){ x.classList.remove('active'); });
+  $('pane-' + key).classList.add('active');
+  $('crumb').textContent = CRUMB[key] || CRUMB.home;
+  $('backBtn').classList.toggle('show', key !== 'home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if(key === 'video' && typeof drawVideo === 'function'){
+    if(!vstate.quizShown){ vstate.playing = true; $('vplay').textContent = '⏸ 暂停'; }
+    drawVideo();
+  }
+}
+
+function syncModeButtons(){
+  document.querySelectorAll('#modeSwitch button').forEach(function(x){
+    x.classList.toggle('active', x.dataset.mode === st.mode);
+    x.classList.toggle('electro', x.dataset.mode === 'electrolytic');
+  });
+  syncCellButtons();
+}
+
+function syncCellButtons(){
+  document.querySelectorAll('#cellSwitch button').forEach(function(x){
+    x.classList.toggle('active', x.dataset.cell === st.cell);
+  });
+  $('cellSwitch').classList.toggle('disabled', st.mode !== 'galvanic');
+}
+function render(resetClock){
+  if(resetClock) anim.clock = 0;
+  renderChips();
+  renderDevice();
+  renderReadout();
+  renderFaraday();
+  renderNernst();
+  syncCellButtons();
+}
+
+var zoom = 1;
+function applyZoom(){
+  zoom = Math.max(1, Math.min(2.4, Math.round(zoom * 10) / 10));
+  $('device').style.width = (zoom * 100) + '%';
+  $('zoomVal').textContent = Math.round(zoom * 100) + '%';
+  var wrap = $('deviceWrap');
+  if(wrap){
+    requestAnimationFrame(function(){
+      wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2;
+      wrap.scrollTop = Math.max(0, (wrap.scrollHeight - wrap.clientHeight) * 0.35);
+    });
+  }
+}
+
+function selectChip(type, key){
+  if(type === 'sol'){
+    st.electrolyte = key;
+    st.selected = null; st.selType = null;
+    render(true);
+    return;
+  }
+  if(st.selected === key && st.selType === 'el'){ st.selected = null; st.selType = null; }
+  else { st.selected = key; st.selType = 'el'; }
+  renderChips();
+}
+
+function placeAt(side){
+  if(st.selected && st.selType === 'el'){
+    st[side] = st.selected;
+    st.selected = null; st.selType = null;
+    render(true);
+  }else if(st[side]){
+    st[side] = null;
+    render(true);
+  }
+}
+
+function initEvents(){
+  document.addEventListener('click', function(ev){
+    var go = ev.target.closest('[data-go]');
+    if(go){ switchTab(go.dataset.go); return; }
+    var pre = ev.target.closest('[data-preset]');
+    if(pre){ gotoDemo(pre.dataset.preset); }
+  });
+  $('backBtn').addEventListener('click', function(){ switchTab('home'); });
+
+  $('elChips').addEventListener('click', function(ev){
+    var chip = ev.target.closest('.chip');
+    if(chip) selectChip('el', chip.dataset.key);
+  });
+  $('solChips').addEventListener('click', function(ev){
+    var chip = ev.target.closest('.chip');
+    if(chip) selectChip('sol', chip.dataset.key);
+  });
+
+  /* 拖拽 */
+  $('elChips').addEventListener('dragstart', function(ev){
+    var chip = ev.target.closest('.chip');
+    if(!chip) return;
+    st.selected = chip.dataset.key; st.selType = 'el';
+    renderChips();
+    ev.dataTransfer.setData('text/plain', chip.dataset.key);
+    ev.dataTransfer.effectAllowed = 'copy';
+  });
+
+  [['slotL','left'],['slotR','right']].forEach(function(pair){
+    var g = $(pair[0]);
+    g.addEventListener('dragover', function(ev){
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'copy';
+      g.classList.add('over');
+    });
+    g.addEventListener('dragleave', function(){ g.classList.remove('over'); });
+    g.addEventListener('drop', function(ev){
+      ev.preventDefault();
+      g.classList.remove('over');
+      var key = ev.dataTransfer.getData('text/plain');
+      if(key && EL[key]){ st[pair[1]] = key; st.selected = null; st.selType = null; render(true); }
+    });
+    g.addEventListener('click', function(){ placeAt(pair[1]); });
+  });
+
+  $('modeSwitch').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-mode]');
+    if(!b) return;
+    st.mode = b.dataset.mode;
+    if(st.mode !== 'galvanic') st.cell = 'single';
+    syncModeButtons();
+    render(true);
+  });
+
+  $('cellSwitch').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-cell]');
+    if(!b || st.mode !== 'galvanic') return;
+    st.cell = b.dataset.cell;
+    syncCellButtons();
+    render(true);
+  });
+
+  $('zoomIn').addEventListener('click', function(){ zoom += 0.2; applyZoom(); });
+  $('zoomOut').addEventListener('click', function(){ zoom -= 0.2; applyZoom(); });
+  $('zoomFit').addEventListener('click', function(){ zoom = 1; applyZoom(); });
+
+  $('qlist').addEventListener('click', function(ev){
+    var opt = ev.target.closest('.opt');
+    if(opt && !opt.classList.contains('locked')){
+      answerQ(opt.dataset.q, parseInt(opt.dataset.i, 10));
+      return;
+    }
+    var demo = ev.target.closest('.demo');
+    if(demo) gotoDemo(demo.dataset.demo);
+  });
+  $('levelSeg').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-level]');
+    if(!b) return;
+    drill.level = b.dataset.level;
+    document.querySelectorAll('#levelSeg button').forEach(function(x){
+      x.classList.toggle('active', x.dataset.level === drill.level);
+    });
+    renderDrill();
+  });
+  $('drillReset').addEventListener('click', function(){
+    drill.answers = {};
+    saveDrill();
+    renderDrill();
+  });
+
+  $('curRange').addEventListener('input', function(){
+    st.I = parseFloat(this.value);
+    renderFaraday();
+  });
+  $('timeRange').addEventListener('input', function(){
+    st.minutes = parseInt(this.value,10);
+    renderFaraday();
+  });
+  $('cAnodeRange').addEventListener('input', function(){ st.logA = parseFloat(this.value); renderNernst(); });
+  $('cCathodeRange').addEventListener('input', function(){ st.logC = parseFloat(this.value); renderNernst(); });
+  $('voltRange').addEventListener('input', function(){
+    st.voltage = parseFloat(this.value);
+    render(true);
+  });
+
+  $('playBtn').addEventListener('click', function(){
+    anim.on = !anim.on;
+    this.textContent = anim.on ? '⏸ 暂停' : '▶ 播放';
+    this.classList.toggle('on', anim.on);
+  });
+  $('resetBtn').addEventListener('click', function(){
+    anim.clock = 0;
+    drawFrame();
+  });
+  $('linkBtn').addEventListener('click', copyStateLink);
+
+  $('helpBtn').addEventListener('click', function(){ $('helpModal').classList.add('show'); });
+  $('helpClose').addEventListener('click', function(){ $('helpModal').classList.remove('show'); });
+  $('helpModal').addEventListener('click', function(ev){
+    if(ev.target === this) this.classList.remove('show');
+  });
+  /* 投屏 / 回顶 / 快捷键 */
+  $('presentBtn').addEventListener('click', function(){
+    document.body.classList.toggle('present');
+    var on = document.body.classList.contains('present');
+    this.classList.toggle('on', on);
+    this.textContent = on ? '退出投屏' : '投屏模式';
+  });
+  $('toTop').addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  window.addEventListener('scroll', function(){
+    $('toTop').classList.toggle('show', window.scrollY > 600);
+  });
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if(e.key === '1') switchTab('bench');
+    else if(e.key === '2') switchTab('drill');
+    else if(e.key === '3') switchTab('video');
+    else if(e.key === '4') switchTab('notes');
+    else if(e.key === 'Escape'){ $('helpModal').classList.remove('show'); switchTab('home'); }
+    else if(e.key === 'p' || e.key === 'P') $('presentBtn').click();
+  });
+
+  /* 视频微课 */
+  $('vlist').addEventListener('click', function(ev){
+    var row = ev.target.closest('.vrow');
+    if(row) loadVideo(parseInt(row.dataset.v, 10));
+  });
+  $('vchapters').addEventListener('click', function(ev){
+    var c = ev.target.closest('.chap');
+    if(!c) return;
+    vstate.t = parseFloat(c.dataset.seek);
+    vstate.quizShown = false; $('vquiz').innerHTML = '';
+    drawVideo();
+  });
+  $('vplay').addEventListener('click', function(){
+    var v = curVid();
+    if(vstate.t >= v.total){ vstate.t = 0; vstate.quizShown = false; $('vquiz').innerHTML = ''; }
+    vstate.playing = !vstate.playing;
+    this.textContent = vstate.playing ? '⏸ 暂停' : '▶ 播放';
+  });
+  $('vprogress').addEventListener('click', function(ev){
+    var r = this.getBoundingClientRect();
+    var ratio = (ev.clientX - r.left) / r.width;
+    vstate.t = Math.max(0, Math.min(curVid().total, ratio * curVid().total));
+    vstate.quizShown = false; $('vquiz').innerHTML = '';
+    drawVideo();
+  });
+  $('vquiz').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-vi]');
+    if(!b) return;
+    var box = $('vqBox');
+    if(!box || box.classList.contains('done')) return;
+    var i = parseInt(b.dataset.vi, 10), ans = curVid().quiz.ans;
+    box.classList.add('done');
+    box.querySelectorAll('button').forEach(function(x, j){
+      x.classList.toggle('right', j === ans);
+      if(j === i && i !== ans) x.classList.add('wrong');
+    });
+  });
+  $('vDemoBtn').addEventListener('click', function(){ gotoDemo(curVid().demo); });
+}
+
+/* =====================================================================
+   8. 启动
+   ===================================================================== */
+function applyHash(){
+  var h = location.hash.replace(/^#/, '');
+  if(!h) return;
+  h.split('&').forEach(function(kv){
+    var p = kv.split('='), k = p[0], v = decodeURIComponent(p[1] || '');
+    if(k === 'mode' && (v === 'galvanic' || v === 'electrolytic')) st.mode = v;
+    if(k === 'left' && EL[v]) st.left = v;
+    if(k === 'right' && EL[v]) st.right = v;
+    if(k === 'sol' && SOL[v]) st.electrolyte = v;
+    if(k === 'v' && !isNaN(parseFloat(v))) st.voltage = parseFloat(v);
+    if(k === 'cell' && (v === 'single' || v === 'dual')) st.cell = v;
+    if(k === 'c1' && !isNaN(parseFloat(v))) st.logA = parseFloat(v);
+    if(k === 'z' && !isNaN(parseFloat(v))) zoom = parseFloat(v);
+    if(k === 'present') document.body.classList.add('present');
+    if(k === 'help') setTimeout(function(){ $('helpModal').classList.add('show'); }, 300);
+    if(k === 'c2' && !isNaN(parseFloat(v))) st.logC = parseFloat(v);
+    if(k === 'tab' && $('pane-' + v)) switchTab(v);
+    if(k === 'lv' && (v === 'basic' || v === 'adv')){
+      drill.level = v;
+      document.querySelectorAll('#levelSeg button').forEach(function(x){
+        x.classList.toggle('active', x.dataset.level === v);
+      });
+    }
+    if(k === 'ans'){
+      v.split(',').forEach(function(pair){
+        var pr = pair.split(':');
+        if(pr[0] && pr[1] !== undefined && !isNaN(parseInt(pr[1],10))) drill.answers[pr[0]] = parseInt(pr[1],10);
+      });
+    }
+  });
+  syncModeButtons();
+}
+
+function copyStateLink(){
+  var q = ['mode=' + st.mode, 'left=' + st.left, 'right=' + st.right,
+           'sol=' + st.electrolyte, 'v=' + fmt(st.voltage,1)].join('&');
+  var url = location.origin + location.pathname + '#' + q;
+  var done = function(){ var b = $('linkBtn'); b.textContent = '✓ 已复制'; setTimeout(function(){ b.textContent = '🔗 复制状态链接'; }, 1600); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done, function(){ window.prompt('复制下面的链接', url); });
+  }else{
+    window.prompt('复制下面的链接', url);
+  }
+}
+
+initEvents();
+buildFlow();
+renderVideoList();
+st.left = 'Zn'; st.right = 'Cu';
+applyHash();
+render(true);
+renderDrill();
+applyZoom();
+requestAnimationFrame(tick);
+requestAnimationFrame(vTick);
+
+})();
+</script>
+</body>
+</html>
